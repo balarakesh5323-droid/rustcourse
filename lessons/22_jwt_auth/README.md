@@ -196,11 +196,21 @@ curl.exe -s -X POST http://127.0.0.1:3005/login -H content-type:application/json
 ## What's next
 
 Identity is real now — registered, logged in, rotated, revoked,
-recovered. The next step is where identity comes FROM: OAuth 2.0 and
-social login ("Sign in with Google/GitHub"). Your server becomes an
-OAuth CLIENT: the identity provider verifies the human, hands you a
-scoped token, and you map that verified identity onto the `users`
-table built here — same roles, same sessions, same gates, one less
-password to store. The register/login/forgot flow of this lesson is
-the local half of every real account system; federation is the half
-that wraps around it.
+recovered. But five APIs deep (Lessons 18–22), every one of them
+shares the same weak spot: the contract lives in README tables and
+curl snippets, and docs rot on contact with reality. Next comes
+Lesson 23 — OpenAPI + Swagger: utoipa derives the spec from the very
+types these handlers already use, Swagger UI serves it off the same
+router, and the guided tour demands every status the spec promises.
+Docs that can't drift from the code.
+
+After that: where identity comes FROM. OAuth 2.0 and social login
+("Sign in with Google/GitHub") — your server becomes an OAuth CLIENT:
+the identity provider verifies the human, hands you a scoped token,
+and you map that verified identity onto the `users` table built here
+— same roles, same sessions, same gates, one less password to store.
+The register/login/forgot flow of this lesson is the local half of
+every real account system; federation is the half that wraps around
+it. And Lesson 23's registry is exactly where that bearer scheme
+gets documented — the lock icon and the Authorize button you'll see
+in its explorer.

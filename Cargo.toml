@@ -23,4 +23,5 @@ members = [
     "lessons/20_s3_object_storage",
     "lessons/21_rate_limiting_redis",
     "lessons/22_jwt_auth",
+    "lessons/23_openapi_swagger",
 ]

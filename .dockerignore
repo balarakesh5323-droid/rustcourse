@@ -1,0 +1,11 @@
+.git/
+.idea/
+target/
+lessons/
+docs/
+reference-app/node_modules/
+reference-app/dist/
+reference-app/*.tsbuildinfo
+tts-service/__pycache__/
+tts-service/.venv/
+tts-service/audio-cache/

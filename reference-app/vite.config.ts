@@ -19,5 +19,12 @@ export default defineConfig({
     fs: {
       allow: [path.resolve(__dirname, '..')],
     },
+    proxy: {
+      '/api/tts': {
+        target: 'http://127.0.0.1:8001',
+        changeOrigin: true,
+        rewrite: (reqPath) => reqPath.replace(/^\/api\/tts/, ''),
+      },
+    },
   },
 });

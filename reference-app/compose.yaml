@@ -1,0 +1,45 @@
+services:
+  qwen-tts:
+    build:
+      context: ..
+      dockerfile: tts-service/Dockerfile
+    image: rustvault-qwen-tts:latest
+    container_name: rustvault-qwen-tts
+    ports:
+      - "8001:8000"
+    environment:
+      - QWEN_TTS_MODEL=Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice
+      - QWEN_TTS_DEVICE=cpu
+      - HF_HOME=/data/hf
+      - AUDIO_CACHE_DIR=/data/audio-cache
+      - PRELOAD_MODEL=true
+    volumes:
+      - qwen_hf_cache:/data/hf
+      - qwen_audio_cache:/data/audio-cache
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  rustvault:
+    build:
+      context: ..
+      dockerfile: reference-app/Dockerfile
+    image: rustvault-reference-app:latest
+    container_name: rustvault
+    ports:
+      - "4173:80"
+    depends_on:
+      - qwen-tts
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  qwen_hf_cache:
+  qwen_audio_cache:

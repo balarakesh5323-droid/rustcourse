@@ -1,0 +1,5 @@
+[package]
+name = "advanced_concurrency"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 32: Send/Sync, atomics & memory ordering, RwLock, deadlock prevention, and bounded ThreadPool."

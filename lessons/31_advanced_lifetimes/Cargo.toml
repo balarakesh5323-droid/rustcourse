@@ -1,0 +1,5 @@
+[package]
+name = "advanced_lifetimes"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 31: Lifetime variance, outlives bounds, multi-lifetime structs, T: 'a, HRTBs, and zero-copy borrowed parsers."

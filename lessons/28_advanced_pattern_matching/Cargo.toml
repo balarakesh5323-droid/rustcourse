@@ -1,0 +1,5 @@
+[package]
+name = "advanced_pattern_matching"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 28: let...else, matches!, slice patterns, nested destructuring, and command parsing."

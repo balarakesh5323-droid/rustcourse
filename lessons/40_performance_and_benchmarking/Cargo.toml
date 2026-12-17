@@ -1,0 +1,5 @@
+[package]
+name = "performance_and_benchmarking"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 40: Avoiding allocations, pre-sizing collections, black_box microbenchmarking, and hot-path optimization."

@@ -1,0 +1,5 @@
+[package]
+name = "strings_and_slices"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 27: Deep dive into String allocation, UTF-8 char slicing, &[T] slices, Cow, write!, and concatenation."

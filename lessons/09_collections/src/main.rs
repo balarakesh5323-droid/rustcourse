@@ -242,12 +242,18 @@ fn iterator_toolkit() {
     let rest: Vec<i32> = numbers.iter().copied().skip(4).collect();
     println!("take(2): {first_two:?}, skip(4): {rest:?}");
 
-    // collect — build MANY types from one iterator:
+    // collect — build MANY types from one iterator (Vec, String, HashMap):
     let initials: String = "rust is great"
         .split(' ')
         .map(|w| w.chars().next().unwrap_or('_'))
         .collect();
     println!("collect -> String: {initials:?}");
+
+    let pairs: HashMap<&str, usize> = ["alpha", "beta", "gamma"]
+        .into_iter()
+        .map(|w| (w, w.len()))
+        .collect();
+    println!("collect -> HashMap: {pairs:?}");
 
     println!();
 }
@@ -287,4 +293,24 @@ fn real_world_word_count() {
     }
 
     println!();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn collect_hashmap_and_entry_counts() {
+        let mut counts: HashMap<&str, u32> = HashMap::new();
+        for word in ["rust", "safe", "rust"] {
+            *counts.entry(word).or_insert(0) += 1;
+        }
+        assert_eq!(counts.get("rust"), Some(&2));
+
+        let lengths: HashMap<&str, usize> = ["axum", "tokio"]
+            .into_iter()
+            .map(|k| (k, k.len()))
+            .collect();
+        assert_eq!(lengths.get("tokio"), Some(&5));
+    }
 }

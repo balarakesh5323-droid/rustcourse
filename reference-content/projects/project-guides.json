@@ -1,0 +1,1198 @@
+{
+  "01_variables_and_mutability": {
+    "description": "Introduces Rust's immutability-by-default bindings (`let`), opt-in mutability (`let mut`), compile-time `const`, variable shadowing across types, and scalar type inference.",
+    "concepts": [
+      { "label": "Variables, Mutability & Shadowing", "topicId": "variables-mutability-shadowing" },
+      { "label": "Data Types & Strings", "topicId": "data-types-and-strings" }
+    ],
+    "commands": ["cargo run -p variables_and_mutability"],
+    "notes": [
+      "src/main.rs:80-81 shadows `spaces` to `usize` (`3`) before printing, so output reads `'3' has length 3`.",
+      "src/main.rs:84 uses `.parse::<i32>().unwrap()` on a literal before Result error handling is taught."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Guided terminal tour demonstrating `let`, `let mut`, shadowing, `const`, and basic scalar types.",
+        "symbols": [
+          "main() (L13-L21)",
+          "immutable_variables() (L29-L44)",
+          "mutable_variables() (L51-L67)",
+          "shadowing() (L76-L88)",
+          "constants() (L99-L111)",
+          "types_and_inference() (L118-L137)"
+        ],
+        "concepts": ["variables-mutability-shadowing"],
+        "excerpts": [
+          {
+            "label": "Shadowing across types",
+            "lines": "L79-L87",
+            "code": "let spaces = \"   \";\nlet spaces = spaces.len(); // new `spaces` of type usize, not &str\nprintln!(\"'{spaces}' has length {spaces}\");\n\nlet parsed = \"42\".parse::<i32>().unwrap(); // i32\nlet parsed = parsed * 2; // still i32\nlet parsed = parsed.to_string(); // now it's a String!"
+          }
+        ]
+      }
+    }
+  },
+  "02_data_types": {
+    "description": "Covers fixed-width integers, explicit wrapping arithmetic, floats, `bool`, 4-byte Unicode `char`, `String` vs `&str`, tuples, fixed arrays `[T; N]`, and local `type` aliases.",
+    "concepts": [
+      { "label": "Data Types & Strings", "topicId": "data-types-and-strings" },
+      { "label": "Variables & Mutability", "topicId": "variables-mutability-shadowing" }
+    ],
+    "commands": ["cargo run -p data_types"],
+    "notes": [
+      "Uses Edition 2024 prelude `size_of_val(&crab)` at L142.",
+      "README.md L51 'What's next' references Lesson 04 instead of Lesson 03."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Walks through scalar memory widths, `wrapping_add`, UTF-8 string properties, tuples, safe `array.get()`, and `type` aliases.",
+        "symbols": [
+          "integers() (L41-L95)",
+          "floating_point() (L103-L121)",
+          "booleans_and_chars() (L127-L150)",
+          "strings() (L158-L180)",
+          "tuples() (L187-L206)",
+          "arrays() (L213-L238)",
+          "type_aliases() (L244-L258)"
+        ],
+        "concepts": ["data-types-and-strings"],
+        "excerpts": [
+          {
+            "label": "String vs &str & UTF-8 iteration",
+            "lines": "L161-L178",
+            "code": "let mut owned = String::from(\"hello\");\nowned.push_str(\", Rust!\");\nlet slice: &str = &owned;\nlet literal: &str = \"literals are &str\";\nlet first_char = owned.chars().next().unwrap();"
+          }
+        ]
+      }
+    }
+  },
+  "03_functions": {
+    "description": "Teaches function signatures, statements vs expressions, implicit returns vs early `return`, the diverging never type `!`, recursion, and `fn(...) -> ...` function pointer values.",
+    "concepts": [
+      { "label": "Functions & Expressions", "topicId": "functions-and-expressions" },
+      { "label": "Control Flow & Matching", "topicId": "control-flow-and-matching" }
+    ],
+    "commands": ["cargo run -p functions"],
+    "notes": [
+      "Demonstrates `apply(f: fn(i32) -> i32, x: i32)` coercing zero-sized function items into a shared function pointer array."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Demonstrates expression blocks, returning values, never type `!`, recursion (`factorial`, `fibonacci`), and higher-order `fn` pointers.",
+        "symbols": [
+          "greet / add / largest (L45-L55)",
+          "statements_vs_expressions() (L67-L92)",
+          "square / classify / fail (L114-L131)",
+          "factorial / fibonacci (L145-L159)",
+          "apply(f: fn(i32) -> i32, x: i32) (L188-L190)"
+        ],
+        "concepts": ["functions-and-expressions"],
+        "excerpts": [
+          {
+            "label": "Block expressions & diverging never type",
+            "lines": "L72-L81, L129-L131",
+            "code": "let y = {\n    let x = 3;\n    x + 1\n};\nlet number = if 10 > 3 { 5 } else { 6 };\n\nfn fail() -> ! {\n    panic!(\"boom! `fail()` never returns, so its type is `!`\");\n}"
+          }
+        ]
+      }
+    }
+  },
+  "04_control_flow": {
+    "description": "Covers `if` expressions, exhaustive `match` (ranges, tuple destructuring, guards), `loop` with `break value`, `while`, `for` iterators, string searches, `enum Event`, and `'outer` loop labels.",
+    "concepts": [
+      { "label": "Control Flow & Matching", "topicId": "control-flow-and-matching" },
+      { "label": "Enums & Pattern Matching", "topicId": "enums-and-pattern-matching" }
+    ],
+    "commands": ["cargo run -p control_flow"],
+    "notes": [
+      "L299 checks `name.len() == 5` (bytes) rather than `chars().count() == 5`."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Demonstrates branching, exhaustive enum matching, range loops, and labeled nested loop exits.",
+        "symbols": [
+          "enum Event (L316-L321)",
+          "if_else() (L43-L68)",
+          "match_basics() (L78-L115)",
+          "the_loop_keyword() (L123-L152)",
+          "enum_matching() (L331-L372)",
+          "labels_and_breaks() (L378-L402)"
+        ],
+        "concepts": ["control-flow-and-matching", "enums-and-pattern-matching"],
+        "excerpts": [
+          {
+            "label": "Match destructuring, guards & labeled break",
+            "lines": "L102-L109, L383-L390",
+            "code": "match point {\n    (0, 0) => println!(\"origin\"),\n    (x, 0) => println!(\"on the x-axis at {x}\"),\n    (x, y) if x == y => println!(\"on the diagonal: ({x}, {y})\"),\n    (x, y) => println!(\"generic point ({x}, {y})\"),\n}"
+          }
+        ]
+      }
+    }
+  },
+  "05_ownership": {
+    "description": "Core Rust memory model: single owner, move semantics, automatic drop, `Copy` vs `.clone()`, shared (`&T`) and mutable (`&mut T`) borrowing rules, and `Vec`/`HashMap` ownership lifecycles.",
+    "concepts": [
+      { "label": "Ownership & Borrowing", "topicId": "ownership-and-borrowing" },
+      { "label": "Collections (Vec & HashMap)", "topicId": "collections-vec-string-hashmap" }
+    ],
+    "commands": ["cargo run -p ownership"],
+    "notes": [
+      "Intentionally uses `&String` (L167) and `&Vec<String>` (L241) with comments explaining why `&str` / `&[String]` are preferred."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Walks through move/drop semantics, borrowing, a 3-stage log pipeline, and a `HashMap<String, User>` session store.",
+        "symbols": [
+          "struct User (L265-L269)",
+          "ownership_rules() (L48-L67)",
+          "copy_vs_move() (L75-L93)",
+          "references_and_borrowing() (L143-L165)",
+          "real_world_logs() (L187-L237)",
+          "real_world_session_store() (L280-L336)"
+        ],
+        "concepts": ["ownership-and-borrowing", "collections-vec-string-hashmap"],
+        "excerpts": [
+          {
+            "label": "HashMap get, get_mut, and remove ownership",
+            "lines": "L305-L329",
+            "code": "if let Some(user) = store.get_mut(\"alice\") {\n    user.login_count += 1;\n}\nif let Some(user) = store.remove(\"bob\") {\n    println!(\"removed {} ({} logins)\", user.username, user.login_count);\n} // `user` dropped here"
+          }
+        ]
+      }
+    }
+  },
+  "06_structs": {
+    "description": "Covers named structs, field shorthand, struct update syntax `..`, tuple & unit structs, `impl` blocks with `&self`/`&mut self`/`self` methods, `#[derive(...)]`, and a cent-based `Account` model.",
+    "concepts": [
+      { "label": "Structs & Methods", "topicId": "structs-and-methods" },
+      { "label": "Ownership & Borrowing", "topicId": "ownership-and-borrowing" }
+    ],
+    "commands": ["cargo run -p structs"],
+    "notes": [
+      "`Account::deposit` and `withdraw` (L312-L323) accept `i64` without guarding against negative cents."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Demonstrates struct definitions, tuple newtypes (`Meters`, `Color`), unit structs (`Ping`), method receivers, and `Account::close(self)`.",
+        "symbols": [
+          "struct User (L39-L44)",
+          "struct Meters / Color / Ping (L94-L99)",
+          "struct Point (L212-L216)",
+          "struct Account & impl Account (L299-L337)"
+        ],
+        "concepts": ["structs-and-methods"],
+        "excerpts": [
+          {
+            "label": "Consuming method pattern (Account::close)",
+            "lines": "L331-L336",
+            "code": "fn close(self) -> String {\n    format!(\n        \"Account of {} closed with {} cents remaining\",\n        self.owner, self.balance_cents\n    )\n}"
+          }
+        ]
+      }
+    }
+  },
+  "07_enums_and_pattern_matching": {
+    "description": "Explores unit/tuple/struct enum variants, `impl` on enums, `Option`, `@` range bindings, `if let`/`while let`, `?` error propagation, and an `Order` state machine.",
+    "concepts": [
+      { "label": "Enums & Pattern Matching", "topicId": "enums-and-pattern-matching" },
+      { "label": "Option & Result Error Handling", "topicId": "option-and-result-error-handling" }
+    ],
+    "commands": ["cargo run -p enums_and_pattern_matching"],
+    "notes": [
+      "L337-L340 prints ship error without early return in `real_world_order_flow`."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Teaches algebraic data types, `@` range patterns, and state transitions via `*self = Order::...`.",
+        "symbols": [
+          "enum Message & impl Message (L44-L63)",
+          "deeper_matching() (L143-L178)",
+          "parse_port() (L185-L188)",
+          "enum Order & impl Order (L232-L316)"
+        ],
+        "concepts": ["enums-and-pattern-matching", "option-and-result-error-handling"],
+        "excerpts": [
+          {
+            "label": "Order state machine with or-patterns",
+            "lines": "L305-L315",
+            "code": "fn cancel(&mut self, reason: &str) -> Result<(), &'static str> {\n    match self {\n        Order::Delivered | Order::Cancelled { .. } => Err(\"too late to cancel\"),\n        Order::Pending | Order::Paid { .. } | Order::Shipped { .. } => {\n            *self = Order::Cancelled { reason: reason.to_string() };\n            Ok(())\n        }\n    }\n}"
+          }
+        ]
+      }
+    }
+  },
+  "08_option_and_result": {
+    "description": "Deep dive into `Option` & `Result` combinators (`.map`, `.filter`, `.and_then`, `.unwrap_or_else`, `.ok_or_else`, `.map_err`), custom `ConfigError` enums, `?` propagation, and `main() -> Result`.",
+    "concepts": [
+      { "label": "Option & Result Error Handling", "topicId": "option-and-result-error-handling" },
+      { "label": "Lifetimes & Elision", "topicId": "lifetimes-and-elision" }
+    ],
+    "commands": ["cargo run -p option_and_result"],
+    "notes": [
+      "Uses custom `ConfigError::describe()` before `fmt::Display` / `std::error::Error` traits are introduced in Lesson 10."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Builds a `parse_config` pipeline mapping `Option` and foreign `ParseIntError` into a domain `ConfigError`.",
+        "symbols": [
+          "main() -> Result<(), ConfigError> (L30-L40)",
+          "find_name<'a> (L95-L102)",
+          "enum ConfigError (L229-L256)",
+          "struct Config (L259-L263)",
+          "parse_config() (L270-L315)"
+        ],
+        "concepts": ["option-and-result-error-handling"],
+        "excerpts": [
+          {
+            "label": "Combinator validation with ok_or_else and map_err",
+            "lines": "L284-L299",
+            "code": "let host = parts\n    .next()\n    .filter(|h| !h.is_empty())\n    .ok_or_else(|| ConfigError::BadFormat(line.to_string()))?;\nlet port: u16 = port_str\n    .parse::<u16>()\n    .map_err(|_| ConfigError::InvalidPort(port_str.to_string()))?;"
+          }
+        ]
+      }
+    }
+  },
+  "09_collections": {
+    "description": "Covers `Vec<T>`, UTF-8 `String` byte vs char counting, `HashMap<K, V>` `.entry().or_insert()`, iterator adaptors/consumers, and deterministic sorting with `sort_by` + `then_with`.",
+    "concepts": [
+      { "label": "Collections (Vec, String, HashMap)", "topicId": "collections-vec-string-hashmap" },
+      { "label": "Closures & Iterators", "topicId": "closures-and-iterators" }
+    ],
+    "commands": ["cargo run -p collections"],
+    "notes": [
+      "README mentions `.collect()` into `HashMap`, while `src/main.rs` collects into `Vec` and `String`."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Demonstrates standard collections, the HashMap entry API, and a ranked word-frequency counter.",
+        "symbols": [
+          "vectors() (L37-L97)",
+          "strings_are_collections() (L102-L137)",
+          "hashmaps() (L143-L190)",
+          "iterator_toolkit() (L197-L253)",
+          "real_world_word_count() (L261-L290)"
+        ],
+        "concepts": ["collections-vec-string-hashmap"],
+        "excerpts": [
+          {
+            "label": "HashMap entry API & deterministic tie-break sorting",
+            "lines": "L182-L185, L280-L282",
+            "code": "for (name, points) in [(\"alice\", 10), (\"bob\", 14), (\"alice\", 7)] {\n    *scores.entry(name).or_insert(0) += points;\n}\nranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(b.0)));"
+          }
+        ]
+      }
+    }
+  },
+  "10_traits_and_generics": {
+    "description": "Introduces trait definitions with default methods, `impl Trait for Type`, generic bounds & `where` clauses, conditional `impl<T: Display> Pair<T>`, `fmt::Display`, and `Vec<Box<dyn Shape>>`.",
+    "concepts": [
+      { "label": "Traits & Generics", "topicId": "traits-and-generics" },
+      { "label": "Structs & Methods", "topicId": "structs-and-methods" }
+    ],
+    "commands": ["cargo run -p traits_and_generics"],
+    "notes": [
+      "`largest` (L118) indexes `&list[0]` without an empty-slice guard (returning `Option<&T>` is safer)."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Contrasts static monomorphization (`describe_generic<T: Shape>`) against dynamic dispatch (`Vec<Box<dyn Shape>>`).",
+        "symbols": [
+          "trait Summary / Article / Tweet (L49-L81)",
+          "largest<T: PartialOrd> (L118-L126)",
+          "struct Pair<T> (L160-L179)",
+          "struct Celsius & impl Display (L209-L216)",
+          "trait Shape / Circle / Rectangle (L242-L280)"
+        ],
+        "concepts": ["traits-and-generics"],
+        "excerpts": [
+          {
+            "label": "Conditional impl & heterogeneous Box<dyn Shape>",
+            "lines": "L175-L179, L306-L312",
+            "code": "impl<T: fmt::Display> Pair<T> {\n    fn describe(&self) -> String { format!(\"({}, {})\", self.x, self.y) }\n}\n\nlet shapes: Vec<Box<dyn Shape>> = vec![\n    Box::new(Circle { radius: 2.5 }),\n    Box::new(Rectangle { width: 1.0, height: 4.0 }),\n];"
+          }
+        ]
+      }
+    }
+  },
+  "11_modules_and_crates": {
+    "description": "Multi-file library + dual-binary package showcasing `mod`, privacy boundaries, `pub use` crate-root re-exports, layered architecture (`domain` <- `store` <- `report`), and `#[cfg(test)]` unit tests.",
+    "concepts": [
+      { "label": "Modules, Crates & Workspaces", "topicId": "modules-crates-and-workspaces" },
+      { "label": "Structs & Methods", "topicId": "structs-and-methods" }
+    ],
+    "commands": [
+      "cargo run -p modules_and_crates",
+      "cargo run -p modules_and_crates --bin summarize",
+      "cargo test -p modules_and_crates"
+    ],
+    "notes": [
+      "Only crate in the workspace with `src/lib.rs`, multiple files, a `src/bin/` binary, and `#[cfg(test)]` unit tests."
+    ],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Declares internal/public submodules (`domain`, `report`, `store`) and curates the crate root API via `pub use`.",
+        "symbols": ["mod domain", "pub mod report", "mod store", "pub use Priority, Task, TaskStore"],
+        "concepts": ["modules-crates-and-workspaces"],
+        "excerpts": [
+          {
+            "label": "Curated crate-root re-exports",
+            "lines": "L28-L34",
+            "code": "mod domain;\npub mod report;\nmod store;\n\npub use crate::domain::{Priority, Task};\npub use crate::store::TaskStore;"
+          }
+        ]
+      },
+      "src/domain.rs": {
+        "responsibility": "Defines `Priority` enum and encapsulated `Task` struct with private fields and constructor/getter API.",
+        "symbols": ["pub enum Priority (L11-L15)", "pub struct Task (L22-L26)", "impl Task (L28-L56)"],
+        "concepts": ["structs-and-methods", "modules-crates-and-workspaces"],
+        "excerpts": []
+      },
+      "src/store.rs": {
+        "responsibility": "Implements `TaskStore` wrapping `Vec<Task>` with bounds-checked `complete(index) -> bool` and unit tests.",
+        "symbols": ["pub struct TaskStore (L17-L19)", "impl TaskStore (L21-L68)", "mod tests (L73-L97)"],
+        "concepts": ["modules-crates-and-workspaces", "collections-vec-string-hashmap"],
+        "excerpts": [
+          {
+            "label": "Unit tests verifying bounds safety",
+            "lines": "L89-L96",
+            "code": "#[test]\nfn completing_validates_index() {\n    let mut store = TaskStore::new();\n    store.add(Task::new(\"only one\", Priority::Medium));\n    assert!(store.complete(0));\n    assert!(!store.complete(99));\n}"
+          }
+        ]
+      },
+      "src/report.rs": {
+        "responsibility": "Public reporting module formatting task lines and summaries using `crate::` internal imports.",
+        "symbols": ["task_line (L14-L17)", "by_priority (L20-L27)", "summary (L30-L37)"],
+        "concepts": ["modules-crates-and-workspaces"],
+        "excerpts": []
+      },
+      "src/main.rs": {
+        "responsibility": "Primary binary demonstrating crate consumer imports, privacy boundaries, and layered architecture.",
+        "symbols": ["main() (L38-L45)", "the_app() (L50-L73)", "boundaries_and_privacy() (L77-L102)"],
+        "concepts": ["modules-crates-and-workspaces"],
+        "excerpts": []
+      },
+      "src/bin/summarize.rs": {
+        "responsibility": "Secondary binary target reusing the exact same library crate (`modules_and_crates`).",
+        "symbols": ["main() (L14-L22)"],
+        "concepts": ["modules-crates-and-workspaces"],
+        "excerpts": []
+      }
+    }
+  },
+  "12_iterators_and_closures": {
+    "description": "Covers closure capture modes (`&`, `&mut`, `move`), `Fn`/`FnMut`/`FnOnce`, `impl Fn` in parameter/return position, custom `Iterator` (`Counter`), lazy infinite ranges, and `filter_map` parsing.",
+    "concepts": [
+      { "label": "Closures & Iterators", "topicId": "closures-and-iterators" },
+      { "label": "Traits & Generics", "topicId": "traits-and-generics" }
+    ],
+    "commands": ["cargo run -p iterators_and_closures"],
+    "notes": ["Zero `unwrap`/`expect` calls."],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Implements `Counter` as a custom `Iterator`, demonstrates closure trait hierarchies, and builds a lazy sensor-reading parser.",
+        "symbols": [
+          "call_twice / call_once (L101-L109)",
+          "struct Counter & impl Iterator (L201-L223)",
+          "struct Reading (L287-L290)",
+          "capstone_pipeline() (L301-L342)",
+          "make_adder(n: i32) -> impl Fn(i32) -> i32 (L353-L355)"
+        ],
+        "concepts": ["closures-and-iterators"],
+        "excerpts": [
+          {
+            "label": "filter_map + ? parsing pipeline",
+            "lines": "L310-L318",
+            "code": "let readings: Vec<Reading> = raw\n    .split(' ')\n    .filter_map(|pair| {\n        let mut kv = pair.split('=');\n        let sensor = kv.next()?;\n        let value = kv.next()?.parse().ok()?;\n        Some(Reading { sensor, value })\n    })\n    .collect();"
+          }
+        ]
+      }
+    }
+  },
+  "13_lifetimes": {
+    "description": "Demystifies lifetime annotations `'a`, the 3 elision rules, `'static` string literals vs `T: 'static` bounds, structs holding references (`Excerpt<'a>`, `Pair<'a>`), anonymous `'_`, and zero-copy parsing.",
+    "concepts": [
+      { "label": "Lifetimes & Elision", "topicId": "lifetimes-and-elision" },
+      { "label": "Ownership & Borrowing", "topicId": "ownership-and-borrowing" }
+    ],
+    "commands": ["cargo run -p lifetimes"],
+    "notes": [
+      "`Excerpt::new` (L205) uses direct byte slicing `&whole[start..end]` which can panic on invalid byte boundaries."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Demonstrates explicit lifetimes, elision rules, `'static`, `Excerpt<'a>`, and zero-copy `parse_pairs`.",
+        "symbols": [
+          "struct Excerpt<'a> (L197-L217)",
+          "struct Pair<'a> (L247-L250)",
+          "parse_pairs(input: &str) -> Vec<Pair<'_>> (L256-L266)",
+          "struct Article (L316-L325)",
+          "longest<'a> (L330-L332)"
+        ],
+        "concepts": ["lifetimes-and-elision"],
+        "excerpts": [
+          {
+            "label": "Zero-copy Pair<'_> parser",
+            "lines": "L246-L266",
+            "code": "#[derive(Debug)]\nstruct Pair<'a> {\n    key: &'a str,\n    value: &'a str,\n}\n\nfn parse_pairs(input: &str) -> Vec<Pair<'_>> {\n    input.split(' ').filter_map(|token| {\n        let mut kv = token.split('=');\n        Some(Pair { key: kv.next()?, value: kv.next()? })\n    }).collect()\n}"
+          }
+        ]
+      }
+    }
+  },
+  "14_smart_pointers": {
+    "description": "Covers `Box<T>`, recursive `List` enums, custom `MyBox<T>` implementing `Deref` and `Drop`, `Rc<T>` reference counting, `RefCell<T>` interior mutability, and `Rc<RefCell<T>>` shared closures.",
+    "concepts": [
+      { "label": "Smart Pointers (Box, Rc, RefCell)", "topicId": "smart-pointers-box-rc-refcell" },
+      { "label": "Traits & Generics", "topicId": "traits-and-generics" }
+    ],
+    "commands": ["cargo run -p smart_pointers"],
+    "notes": ["Zero `unwrap`/`expect` calls."],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Implements `MyBox<T>` (`Deref` + `Drop`), recursive `List`, and a shared visit counter using `Rc<RefCell<i32>>`.",
+        "symbols": [
+          "capstone_shared_counter() (L281-L320)",
+          "enum List (L329-L332)",
+          "struct MyBox<T> (L363-L386)",
+          "impl Deref / Drop for MyBox<T> (L372-L386)"
+        ],
+        "concepts": ["smart-pointers-box-rc-refcell"],
+        "excerpts": [
+          {
+            "label": "Custom Deref and Drop on MyBox<T>",
+            "lines": "L363-L386",
+            "code": "struct MyBox<T>(T);\nimpl<T> Deref for MyBox<T> {\n    type Target = T;\n    fn deref(&self) -> &T { &self.0 }\n}\nimpl<T> Drop for MyBox<T> {\n    fn drop(&mut self) { println!(\"  [MyBox] dropping\"); }\n}"
+          }
+        ]
+      }
+    }
+  },
+  "15_async_and_concurrency": {
+    "description": "Covers `thread::spawn`, `thread::scope` (borrowing without `'static`), `mpsc::channel`, `Arc<Mutex<T>>`, `async`/`await`, `Future::poll` (`Tick`), and a toy `block_on` executor using `Waker::noop()`.",
+    "concepts": [
+      { "label": "Async, Concurrency & Arc<Mutex<T>>", "topicId": "async-concurrency-and-arc-mutex" },
+      { "label": "Smart Pointers", "topicId": "smart-pointers-box-rc-refcell" }
+    ],
+    "commands": ["cargo run -p async_and_concurrency"],
+    "notes": [
+      "Uses `Waker::noop()` (Rust 1.85+).",
+      "`capstone_parallel_word_count()` spawns threads without joining `JoinHandle`s."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Bridges threads/channels/mutexes to the `Future::poll` + `Pin` state-machine protocol.",
+        "symbols": [
+          "threads() / scoped_threads() (L84-L136)",
+          "channels() / shared_state() (L141-L215)",
+          "capstone_parallel_word_count() (L286-L336)",
+          "struct Tick & impl Future (L357-L372)",
+          "block_on<F: Future> (L381-L390)"
+        ],
+        "concepts": ["async-concurrency-and-arc-mutex"],
+        "excerpts": [
+          {
+            "label": "Manual Future::poll implementation",
+            "lines": "L357-L372",
+            "code": "struct Tick { polls: u32 }\nimpl Future for Tick {\n    type Output = u32;\n    fn poll(mut self: Pin<&mut Self>, _cx: &mut Context<'_>) -> Poll<u32> {\n        self.polls += 1;\n        if self.polls >= 3 { Poll::Ready(self.polls) } else { Poll::Pending }\n    }\n}"
+          }
+        ]
+      }
+    }
+  },
+  "16_your_first_axum_server": {
+    "description": "Introduces Axum 0.8 `Router` as a `tower::Service`, built-in extractors (`Path`, `Query`, `Json`, `State`), `IntoResponse` shapes, `Arc<Mutex<TaskStore>>`, and in-process `oneshot` testing.",
+    "concepts": [
+      { "label": "Axum Servers, Routing & Handlers", "topicId": "axum-servers-routing-and-handlers" },
+      { "label": "Async & Arc<Mutex<T>>", "topicId": "async-concurrency-and-arc-mutex" }
+    ],
+    "commands": [
+      "cargo run -p your_first_axum_server",
+      "cargo run -p your_first_axum_server -- --serve"
+    ],
+    "notes": [
+      "Dual-mode: guided `oneshot` tour by default, `--serve` binds `127.0.0.1:3000`."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Implements mini Axum demos plus a 5-endpoint Task CRUD API backed by `Arc<Mutex<TaskStore>>`.",
+        "symbols": [
+          "build_task_api() (L393-L401)",
+          "struct TaskStore (L442-L500)",
+          "list_tasks / create_task / get_task / update_task / delete_task (L585-L636)",
+          "hit() oneshot helper (L646-L664)"
+        ],
+        "concepts": ["axum-servers-routing-and-handlers", "async-concurrency-and-arc-mutex"],
+        "excerpts": [
+          {
+            "label": "Short-scoped Mutex lock & Response enum branching",
+            "lines": "L453-L464, L600-L611",
+            "code": "async fn get_task(State(store): State<Arc<TaskStore>>, Path(id): Path<u32>) -> Response {\n    match store.get(id) {\n        Some(task) => (StatusCode::OK, Json(task)).into_response(),\n        None => (StatusCode::NOT_FOUND, Json(ErrorBody { error: format!(\"no task with id {id}\") })).into_response(),\n    }\n}"
+          }
+        ]
+      }
+    }
+  },
+  "17_serde_and_serde_json": {
+    "description": "Covers `Serialize`/`Deserialize` derives, `rename_all`, `skip_serializing_if`, `flatten`, `transparent`, all 4 enum tagging formats, dynamic `serde_json::Value`/`json!`, and strict validation.",
+    "concepts": [
+      { "label": "Serde Serialization & JSON", "topicId": "serde-serialization-and-json" },
+      { "label": "Structs & Methods", "topicId": "structs-and-methods" }
+    ],
+    "commands": ["cargo run -p serde_and_serde_json"],
+    "notes": [
+      "Note that `#[serde(skip_serializing)]` on `password_hash` still requires the key during deserialization unless paired with `default` or separate DTOs."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Demonstrates Serde attribute translation, enum tagging modes, untyped `Value` access, and nested `AppConfig` defaults.",
+        "symbols": [
+          "struct ApiUser (L146-L160)",
+          "struct Doc / Meta (L195-L206)",
+          "struct UserId(u32) (L221-L223)",
+          "enum Message / Shape / Event / Payload (L250-L302)",
+          "struct AppConfig (L450-L477)"
+        ],
+        "concepts": ["serde-serialization-and-json"],
+        "excerpts": [
+          {
+            "label": "ApiUser serde attributes",
+            "lines": "L146-L160",
+            "code": "#[derive(Serialize, Deserialize, Debug)]\n#[serde(rename_all = \"camelCase\")]\nstruct ApiUser {\n    first_name: String,\n    #[serde(rename = \"eMail\")]\n    email: String,\n    #[serde(default)]\n    visit_count: u32,\n    #[serde(skip_serializing_if = \"Option::is_none\")]\n    note: Option<String>,\n    #[serde(skip_serializing)]\n    password_hash: String,\n    #[serde(skip)]\n    cached: bool,\n}"
+          }
+        ]
+      }
+    }
+  },
+  "18_routing_and_handlers": {
+    "description": "Deep dive into Axum 0.8 `MethodRouter`, `.nest`/`.merge`, `{*rest}` wildcards, `FromRef` substate extraction, custom `IntoResponse` (`Html`), and `from_fn_with_state` middleware with `route_layer`.",
+    "concepts": [
+      { "label": "Axum Middleware & Extractors", "topicId": "axum-middleware-and-extractors" },
+      { "label": "Axum Servers & Routing", "topicId": "axum-servers-routing-and-handlers" }
+    ],
+    "commands": [
+      "cargo run -p routing_and_handlers",
+      "cargo run -p routing_and_handlers -- --serve"
+    ],
+    "notes": [
+      "README L18 / src L287 describes `NestedPath<String>` as returning tail segments, whereas Axum's `NestedPath` yields the matched prefix."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Builds a paginated `/api/v1/posts` API with `FromRef<AppState>`, `RequestId` middleware, and `require_auth` `route_layer`.",
+        "symbols": [
+          "build_capstone() (L649-L663)",
+          "struct AppState & impl FromRef (L669-L690)",
+          "struct PostStore (L753-L815)",
+          "struct Html & impl IntoResponse (L968-L974)",
+          "request_id / require_auth middleware (L1024-L1060)"
+        ],
+        "concepts": ["axum-middleware-and-extractors", "axum-servers-routing-and-handlers"],
+        "excerpts": [
+          {
+            "label": "FromRef substate & Request-ID middleware",
+            "lines": "L686-L690, L1024-L1040",
+            "code": "impl FromRef<AppState> for PostStore {\n    fn from_ref(state: &AppState) -> Self {\n        state.posts.clone()\n    }\n}"
+          }
+        ]
+      }
+    }
+  },
+  "19_axum_postgres_and_crud": {
+    "description": "Production PostgreSQL persistence using `sqlx 0.9` `PgPool`, embedded migrations (`sqlx::migrate!`), `FromRow`, `INSERT/UPDATE ... RETURNING`, `AppError -> IntoResponse`, and explicit transactions.",
+    "concepts": [
+      { "label": "PostgreSQL & SQLx CRUD", "topicId": "postgresql-and-sqlx-crud" },
+      { "label": "Option & Result Error Handling", "topicId": "option-and-result-error-handling" }
+    ],
+    "commands": [
+      "cargo run -p axum_postgres_and_crud",
+      "cargo run -p axum_postgres_and_crud -- --serve"
+    ],
+    "notes": [
+      "Requires `DATABASE_URL` pointing to a running PostgreSQL instance.",
+      "Logs `DATABASE_URL` at startup (L115, L927) and exposes `err.to_string()` in 500 `AppError::Database` (L782)."
+    ],
+    "fileGuides": {
+      "migrations/20260101000000_create_posts.sql": {
+        "responsibility": "Defines the `posts` table with `BIGINT GENERATED ALWAYS AS IDENTITY`, `CHECK (char_length(tag) <= 20)`, and `TIMESTAMPTZ`.",
+        "symbols": ["CREATE TABLE posts (L12-L17)"],
+        "concepts": ["postgresql-and-sqlx-crud"],
+        "excerpts": [
+          {
+            "label": "Initial posts table migration",
+            "lines": "L12-L17",
+            "code": "CREATE TABLE posts (\n    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n    title TEXT NOT NULL,\n    tag TEXT NOT NULL CHECK (char_length(tag) <= 20),\n    created_at TIMESTAMPTZ NOT NULL DEFAULT now()\n);"
+          }
+        ]
+      },
+      "src/main.rs": {
+        "responsibility": "Connects `PgPool`, runs embedded migrations, tours CRUD + transactions, and serves `/api/v1/posts`.",
+        "symbols": [
+          "struct Post (#[derive(sqlx::FromRow)]) (L697-L703)",
+          "enum AppError & impl IntoResponse (L752-L786)",
+          "build_capstone() (L793-L806)",
+          "create_post / list_posts / get_post / update_post_route / remove_post (L809-L895)"
+        ],
+        "concepts": ["postgresql-and-sqlx-crud", "option-and-result-error-handling"],
+        "excerpts": [
+          {
+            "label": "AppError mapping & atomic UPDATE RETURNING",
+            "lines": "L752-L786, L867-L883",
+            "code": "let post = sqlx::query_as::<_, Post>(\n    \"UPDATE posts SET title = $1, tag = $2 WHERE id = $3\n     RETURNING id, title, tag, created_at\",\n)\n.bind(new.title)\n.bind(new.tag)\n.bind(id)\n.fetch_optional(&pool)\n.await?\n.ok_or_else(|| AppError::NotFound(format!(\"no post with id {id}\")))?;"
+          }
+        ]
+      }
+    }
+  },
+  "20_s3_object_storage": {
+    "description": "Integrates `aws-sdk-s3` with local S3-compatible storage (RustFS), covering `force_path_style`, multipart uploads (`Multipart`), `ByteStream` + `try_unfold` streaming downloads, and presigned URLs.",
+    "concepts": [
+      { "label": "S3 Object Storage & Streaming", "topicId": "s3-object-storage-and-streaming" },
+      { "label": "Axum Servers & Handlers", "topicId": "axum-servers-routing-and-handlers" }
+    ],
+    "commands": [
+      "cargo run -p s3_object_storage",
+      "cargo run -p s3_object_storage -- --serve"
+    ],
+    "notes": [
+      "Requires an S3-compatible endpoint (e.g., RustFS).",
+      "Router uses wildcard `/files/{*key}` and `/presigned/{*key}`. `upload_file` buffers field bytes and trusts `field.file_name()` without path sanitization."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Implements S3 client bootstrap, S3 multipart upload tour, streaming download adapter, and presigned URL endpoints.",
+        "symbols": [
+          "struct AppState (L864-L868)",
+          "build_capstone() (L870-L878)",
+          "upload_file / list_files / download_file / remove_file / presign_download (L888-L1073)",
+          "classify_get_error() (L1022-L1027)"
+        ],
+        "concepts": ["s3-object-storage-and-streaming"],
+        "excerpts": [
+          {
+            "label": "Streaming S3 ByteStream via try_unfold",
+            "lines": "L984-L996",
+            "code": "let body = Body::from_stream(futures::stream::try_unfold(\n    out.body,\n    |mut stream| async move {\n        match stream.try_next().await {\n            Ok(Some(chunk)) => Ok(Some((chunk, stream))),\n            Ok(None) => Ok(None),\n            Err(err) => Err(err),\n        }\n    },\n));"
+          }
+        ]
+      }
+    }
+  },
+  "21_rate_limiting_redis": {
+    "description": "Implements distributed fixed-window and atomic Lua ZSET sliding-window rate limiting using Redis `ConnectionManager`, `OnceLock<Script>`, multi-dimension budgets, and fail-open Axum `route_layer` middleware.",
+    "concepts": [
+      { "label": "Redis Rate Limiting & Lua", "topicId": "redis-rate-limiting-and-lua" },
+      { "label": "Axum Middleware & Extractors", "topicId": "axum-middleware-and-extractors" }
+    ],
+    "commands": [
+      "cargo run -p rate_limiting_redis",
+      "cargo run -p rate_limiting_redis -- --serve"
+    ],
+    "notes": [
+      "Requires Redis (`REDIS_URL`).",
+      "`client_ip` (L810-L823) trusts `X-Forwarded-For`; an empty header returns `\"\"` which skips the IP rule at L742."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Demonstrates Redis Lua `EVALSHA` caching with `OnceLock<Script>`, tightest-budget `X-RateLimit-*` headers, and fail-open middleware.",
+        "symbols": [
+          "SLIDING_WINDOW_LUA & OnceLock<Script> (L95-L118)",
+          "enum Dim / struct Rule / Rules / Verdict (L620-L656)",
+          "rate_limit middleware (L711-L777)",
+          "build_app() (L874-L885)"
+        ],
+        "concepts": ["redis-rate-limiting-and-lua", "axum-middleware-and-extractors"],
+        "excerpts": [
+          {
+            "label": "Fail-open multi-dimension rate_limit loop",
+            "lines": "L740-L764",
+            "code": "for (dim, rule, value) in checks {\n    let (Some(rule), false) = (rule, value.is_empty()) else { continue; };\n    let key = format!(\"{KEY_PREFIX}:{}:{value}\", dim.as_str());\n    match sliding_window_check(&mut limiter.conn.clone(), &key, rule).await {\n        Ok(verdict) if !verdict.allowed => return rate_limited(dim, rule, &verdict),\n        Ok(verdict) => { /* track tightest remaining budget */ }\n        Err(err) => eprintln!(\"rate limiter failing open ({}): {err}\", dim.as_str()),\n    }\n}"
+          }
+        ]
+      }
+    }
+  },
+  "22_jwt_auth": {
+    "description": "Full hybrid authentication service: Argon2id password hashing, HS256 JWT access tokens (`jsonwebtoken`), custom `CurrentUser` `FromRequestParts` extractor, Redis `GETDEL` single-use refresh rotation, and SHA-256 password reset tokens.",
+    "concepts": [
+      { "label": "JWT Authentication & Argon2id", "topicId": "jwt-authentication-and-argon2" },
+      { "label": "Axum Middleware & Extractors", "topicId": "axum-middleware-and-extractors" }
+    ],
+    "commands": [
+      "cargo run -p jwt_auth",
+      "cargo run -p jwt_auth -- --serve"
+    ],
+    "notes": [
+      "Requires PostgreSQL and Redis.",
+      "Handlers call `.expect(\"db query\")` / `.expect(\"redis\")`, Argon2id runs on async threads, and `reset_password` has a non-transactional check-then-update."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Implements `/register`, `/login`, `/refresh`, `/logout`, `/forgot-password`, `/reset-password`, `/me`, and `/admin/users`.",
+        "symbols": [
+          "struct AppState / Claims / TokenPair (L953-L1046)",
+          "register / login / refresh / logout / forgot_password / reset_password (L1074-L1293)",
+          "struct CurrentUser & impl FromRequestParts (L1377-L1392)",
+          "require_admin middleware (L1396-L1403)",
+          "consume_refresh() with Redis GETDEL (L1462-L1476)"
+        ],
+        "concepts": ["jwt-authentication-and-argon2", "axum-middleware-and-extractors"],
+        "excerpts": [
+          {
+            "label": "Shared authenticate powering extractor and middleware",
+            "lines": "L1368-L1392",
+            "code": "impl FromRequestParts<AppState> for CurrentUser {\n    type Rejection = AuthFailed;\n    async fn from_request_parts(parts: &mut Parts, state: &AppState) -> Result<Self, Self::Rejection> {\n        Ok(CurrentUser { claims: authenticate(state, &parts.headers)? })\n    }\n}"
+          }
+        ]
+      }
+    }
+  },
+  "23_openapi_swagger": {
+    "description": "Code-first OpenAPI 3.1.0 specification with `utoipa` (`ToSchema`, `#[utoipa::path]`, `#[derive(OpenApi)]`), offline vendored `SwaggerUi`, and automated spec-drift + recursive `$ref` verification.",
+    "concepts": [
+      { "label": "OpenAPI & Swagger (utoipa)", "topicId": "openapi-and-swagger-utoipa" },
+      { "label": "Serde Serialization & JSON", "topicId": "serde-serialization-and-json" }
+    ],
+    "commands": [
+      "cargo run -p openapi_swagger",
+      "cargo run -p openapi_swagger -- --serve"
+    ],
+    "notes": [
+      "Runs completely standalone (in-memory store + vendored Swagger UI)."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Generates OpenAPI docs from Article DTOs/handlers, merges Swagger UI, and validates schema coherence.",
+        "symbols": [
+          "Article / NewArticle / Error (ToSchema) (L58-L91)",
+          "struct ApiDoc (#[derive(OpenApi)]) (L167-L176)",
+          "check_no_drift / check_refs_resolve / walk_for_refs (L480-L541)",
+          "build_app() (L734-L740)"
+        ],
+        "concepts": ["openapi-and-swagger-utoipa"],
+        "excerpts": [
+          {
+            "label": "SwaggerUi merge & OpenAPI spec assembly",
+            "lines": "L167-L176, L734-L740",
+            "code": "let app = Router::new()\n    .route(\"/articles\", get(list_articles).post(create_article))\n    .route(\"/articles/{id}\", get(get_article).delete(delete_article))\n    .merge(SwaggerUi::new(\"/swagger-ui\").url(\"/api-docs/openapi.json\", ApiDoc::openapi()))\n    .with_state(state);"
+          }
+        ]
+      }
+    }
+  },
+  "24_rbac": {
+    "description": "Dynamic Role-Based Access Control storing roles and `resource:action` permissions in `BTreeMap`/`BTreeSet`, wildcard matching (`*`, `resource:*`, `*:action`), strict 401 vs 403 separation, and runtime role/assignment endpoints.",
+    "concepts": [
+      { "label": "RBAC Authorization", "topicId": "rbac-authorization" },
+      { "label": "JWT & Password Hashing", "topicId": "jwt-authentication-and-argon2" }
+    ],
+    "commands": [
+      "cargo run -p rbac",
+      "cargo run -p rbac -- --serve"
+    ],
+    "notes": [
+      "`login` (L1055-L1063) holds `Mutex<Store>` across synchronous Argon2id verification."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Implements wildcard permission matching, multi-role effective permission union, and runtime role CRUD APIs.",
+        "symbols": [
+          "grants(granted, required) (L243-L266)",
+          "authenticate / require_permission (L274-L309)",
+          "Store::can / Store::granted (L316-L335)",
+          "build_app() (L1038-L1049)"
+        ],
+        "concepts": ["rbac-authorization"],
+        "excerpts": [
+          {
+            "label": "Wildcard permission matching & union",
+            "lines": "L243-L266",
+            "code": "fn grants(granted: &str, required: &str) -> bool {\n    let granted = if granted == \"*\" { \"*:*\" } else { granted };\n    if granted == required { return true; }\n    let Some((gr, ga)) = granted.split_once(':') else { return false; };\n    let Some((rr, ra)) = required.split_once(':') else { return false; };\n    (gr == \"*\" || gr == rr) && (ga == \"*\" || ga == ra)\n}"
+          }
+        ]
+      }
+    }
+  },
+  "25_multi_tenancy": {
+    "description": "Pooled multi-tenant architecture with fail-closed isolation (`(tenant, username)` composite keys, tenant-bound session tokens, per-tenant sequences), dual-plane separation (`X-Tenant-ID` vs `X-Platform-Key`), and instant tenant suspension kill switches.",
+    "concepts": [
+      { "label": "Multi-Tenancy Architecture", "topicId": "multi-tenancy-architecture" },
+      { "label": "RBAC Authorization", "topicId": "rbac-authorization" }
+    ],
+    "commands": [
+      "cargo run -p multi_tenancy",
+      "cargo run -p multi_tenancy -- --serve"
+    ],
+    "notes": [
+      "Simplifies `User` back to single `role: String` (L81).",
+      "Holds global `Mutex<Store>` across Argon2id `verify_password` in `login` (noisy-neighbor DoS risk)."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Enforces tenant resolution, cross-tenant token rejection, suspension checks, and platform control-plane APIs.",
+        "symbols": [
+          "Tenant / TenantStatus / Principal (L64-L140)",
+          "resolve_tenant / authenticate / ensure_active / authenticate_request (L335-L422)",
+          "Store::list_articles / get_article (L487-L508)",
+          "build_app() (L1610-L1621)"
+        ],
+        "concepts": ["multi-tenancy-architecture", "rbac-authorization"],
+        "excerpts": [
+          {
+            "label": "Fail-closed tenant auth pipeline",
+            "lines": "L397-L422",
+            "code": "fn authenticate_request(store: &Store, headers: &HeaderMap) -> Result<Principal, Response> {\n    let tenant = resolve_tenant(store, headers)?;\n    let principal = authenticate(store, headers, &tenant)?;\n    ensure_active(store, &tenant)?;\n    Ok(principal)\n}"
+          }
+        ]
+      }
+    }
+  },
+  "26_cargo_workspace_core": {
+    "description": "Shared Cargo workspace library crate exposing `slugify` and feature-gated `strict-slugs` validation consumed via path dependency.",
+    "concepts": [
+      { "label": "Cargo Workspaces & Features", "topicId": "cargo-features-profiles-and-workspaces" },
+      { "label": "Modules & Crates", "topicId": "modules-crates-and-workspaces" }
+    ],
+    "commands": ["cargo test -p cargo_workspace_core"],
+    "notes": ["Demonstrates additive Cargo features (`strict-slugs`) inside a multi-crate workspace."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Provides `slugify` and `#[cfg(feature = \"strict-slugs\")] validate_slug`.",
+        "symbols": ["slugify()", "validate_slug()", "mod tests"],
+        "concepts": ["cargo-features-profiles-and-workspaces"],
+        "excerpts": [
+          {
+            "label": "Feature-gated validation helper",
+            "lines": "L20-L30",
+            "code": "#[cfg(feature = \"strict-slugs\")]\npub fn validate_slug(slug: &str) -> Result<&str, &'static str> {\n    if slug.is_empty() || slug.len() > 64 {\n        return Err(\"slug length must be 1..=64\");\n    }\n    Ok(slug)\n}"
+          }
+        ]
+      }
+    }
+  },
+  "26_cargo_and_project_management": {
+    "description": "Multi-crate Cargo workspace consumer showcasing path dependencies, additive `[features]`, `dev` vs `release` profiles, and `cfg!` environment checks.",
+    "concepts": [
+      { "label": "Cargo Workspaces & Features", "topicId": "cargo-features-profiles-and-workspaces" },
+      { "label": "Modules & Crates", "topicId": "modules-crates-and-workspaces" }
+    ],
+    "commands": [
+      "cargo run -p cargo_and_project_management",
+      "cargo run -p cargo_and_project_management --features pretty-banner",
+      "cargo test -p cargo_and_project_management"
+    ],
+    "notes": ["Consumes `26_cargo_workspace_core` via Cargo path dependency."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Demonstrates `cfg!(debug_assertions)`, `cfg!(target_os = ...)`, and feature-gated crate formatting.",
+        "symbols": ["build_mode()", "host_os()", "format_package_slug()", "validate_or_fallback()"],
+        "concepts": ["cargo-features-profiles-and-workspaces"],
+        "excerpts": []
+      }
+    }
+  },
+  "27_strings_and_slices": {
+    "description": "String-processing utility library demonstrating UTF-8 char-boundary truncation, `Cow<'_, str>` normalization, `std::fmt::Write`, and `&[f64]` moving-average windows.",
+    "concepts": [
+      { "label": "Data Types & UTF-8 Strings", "topicId": "data-types-and-strings" },
+      { "label": "Advanced Memory & Cow", "topicId": "advanced-memory-cow-weak-and-drop-order" }
+    ],
+    "commands": [
+      "cargo run -p strings_and_slices",
+      "cargo test -p strings_and_slices"
+    ],
+    "notes": ["Zero-allocation `Cow::Borrowed` fast path for already-clean strings."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Implements `safe_truncate_chars`, `collapse_whitespace`, `format_log_fields`, and `moving_average` with unit tests.",
+        "symbols": ["safe_truncate_chars()", "collapse_whitespace()", "format_log_fields()", "moving_average()"],
+        "concepts": ["data-types-and-strings"],
+        "excerpts": []
+      }
+    }
+  },
+  "28_advanced_pattern_matching": {
+    "description": "Protocol/CLI command parser powered by `let...else`, slice patterns (`[verb, args @ ..]`), `matches!`, `@` range patterns, and `#[non_exhaustive]`.",
+    "concepts": [
+      { "label": "Advanced Pattern Matching & let...else", "topicId": "advanced-pattern-matching-and-let-else" },
+      { "label": "Enums & Pattern Matching", "topicId": "enums-and-pattern-matching" }
+    ],
+    "commands": [
+      "cargo run -p advanced_pattern_matching",
+      "cargo test -p advanced_pattern_matching"
+    ],
+    "notes": ["Uses `#[non_exhaustive]` on `ParseError` for forward-compatible library APIs."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Defines `Command`, `ParseError`, `parse_command`, and `is_write_command`.",
+        "symbols": ["enum Command", "enum ParseError", "parse_command()", "is_write_command()"],
+        "concepts": ["advanced-pattern-matching-and-let-else"],
+        "excerpts": []
+      }
+    }
+  },
+  "29_advanced_traits": {
+    "description": "Reusable plugin/adapter pipeline demonstrating supertraits, blanket implementations, orphan-rule newtypes, `TryFrom`, `AsRef`, `dyn Trait`, and `for<'a>` HRTBs.",
+    "concepts": [
+      { "label": "Advanced Traits & HRTBs", "topicId": "advanced-traits-blanket-and-hrtbs" },
+      { "label": "Traits & Generics", "topicId": "traits-and-generics" }
+    ],
+    "commands": [
+      "cargo run -p advanced_traits",
+      "cargo test -p advanced_traits"
+    ],
+    "notes": ["`PluginRegistry` dispatches `Box<dyn PrioritizedPlugin>` sorted by priority."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Implements `Plugin`, `PrioritizedPlugin`, `AuditTag` blanket impl, `TagList` newtype, `NonZeroPort`, and `validate_all` HRTB.",
+        "symbols": ["trait Plugin", "trait PrioritizedPlugin", "struct PluginRegistry", "validate_all()"],
+        "concepts": ["advanced-traits-blanket-and-hrtbs"],
+        "excerpts": []
+      }
+    }
+  },
+  "30_advanced_memory_management": {
+    "description": "Covers deterministic LIFO drop order, `DerefMut` + `Cell`, `Weak<T>` parent-child cycle breaking, and a `SharedCache` backed by `Arc<RwLock<HashMap>>` and `Cow`.",
+    "concepts": [
+      { "label": "Advanced Memory Management", "topicId": "advanced-memory-cow-weak-and-drop-order" },
+      { "label": "Smart Pointers", "topicId": "smart-pointers-box-rc-refcell" }
+    ],
+    "commands": [
+      "cargo run -p advanced_memory_management",
+      "cargo test -p advanced_memory_management"
+    ],
+    "notes": ["Unit tests verify both LIFO drop order and zero reference-cycle leaks via `Weak::upgrade`."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Defines `MetricBox<T>`, `TreeNode`, `DropSpy<'a>`, and `SharedCache`.",
+        "symbols": ["struct MetricBox<T>", "struct TreeNode", "struct DropSpy<'a>", "struct SharedCache"],
+        "concepts": ["advanced-memory-cow-weak-and-drop-order"],
+        "excerpts": []
+      }
+    }
+  },
+  "31_advanced_lifetimes": {
+    "description": "Zero-copy borrowed parser (`BorrowedParser<'src, 'cfg>`) showcasing decoupled lifetimes, `'long: 'short` outlives bounds, `T: 'a`, and `for<'a>` HRTBs.",
+    "concepts": [
+      { "label": "Lifetimes & Elision", "topicId": "lifetimes-and-elision" },
+      { "label": "Advanced Traits & HRTBs", "topicId": "advanced-traits-blanket-and-hrtbs" }
+    ],
+    "commands": [
+      "cargo run -p advanced_lifetimes",
+      "cargo test -p advanced_lifetimes"
+    ],
+    "notes": ["Unit test proves `ParserConfig<'cfg>` can drop before parsed `Record<'src>` values."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Implements `BorrowedParser<'src, 'cfg>`, `pick_with_fallback`, `ScopedRef<'a, T>`, and `count_matching_keys`.",
+        "symbols": ["struct BorrowedParser", "struct Record", "pick_with_fallback()", "count_matching_keys()"],
+        "concepts": ["lifetimes-and-elision"],
+        "excerpts": []
+      }
+    }
+  },
+  "32_advanced_concurrency": {
+    "description": "Bounded multithreaded `ThreadPool` with graceful `Drop`, `Send`/`Sync` compile-time assertions, `Acquire`/`Release` atomics, and deadlock-free ordered locking.",
+    "concepts": [
+      { "label": "Advanced Concurrency & ThreadPool", "topicId": "advanced-concurrency-atomics-and-threadpool" },
+      { "label": "Async & Concurrency", "topicId": "async-concurrency-and-arc-mutex" }
+    ],
+    "commands": [
+      "cargo run -p advanced_concurrency",
+      "cargo test -p advanced_concurrency"
+    ],
+    "notes": ["Drops the `Mutex<Receiver<Job>>` lock before executing each job so workers stay parallel."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Implements `ThreadPool` and `transfer_ordered` deadlock-free locking.",
+        "symbols": ["struct ThreadPool", "ThreadPool::execute()", "transfer_ordered()"],
+        "concepts": ["advanced-concurrency-atomics-and-threadpool"],
+        "excerpts": []
+      }
+    }
+  },
+  "33_macros_derive": {
+    "description": "Zero-dependency `proc-macro = true` crate implementing `#[derive(TypeName)]`, `#[audit_log]`, and `ident_str!` directly on `proc_macro::TokenStream`.",
+    "concepts": [
+      { "label": "Macros: Declarative & Procedural", "topicId": "macros-declarative-and-procedural" }
+    ],
+    "commands": ["cargo test -p macros"],
+    "notes": ["Compiles completely offline without `syn` or `quote`."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Defines `derive_type_name`, `audit_log`, and `ident_str` proc macros.",
+        "symbols": ["derive_type_name()", "audit_log()", "ident_str()"],
+        "concepts": ["macros-declarative-and-procedural"],
+        "excerpts": []
+      }
+    }
+  },
+  "33_macros": {
+    "description": "Demonstrates `macro_rules!` repetition, fragments, hygiene (`string_map!`, `define_id!`, `assert_contains!`) alongside procedural macros from `33_macros_derive`.",
+    "concepts": [
+      { "label": "Macros: Declarative & Procedural", "topicId": "macros-declarative-and-procedural" },
+      { "label": "Cargo Workspaces", "topicId": "cargo-features-profiles-and-workspaces" }
+    ],
+    "commands": [
+      "cargo run -p macros",
+      "cargo test -p macros"
+    ],
+    "notes": ["Uses `::std::collections::BTreeMap` inside `#[macro_export]` macros for path hygiene."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Exports `string_map!`, `assert_contains!`, `define_id!`, and exercises `#[derive(TypeName)]`.",
+        "symbols": ["macro string_map!", "macro define_id!", "struct Invoice", "tagged_operation()"],
+        "concepts": ["macros-declarative-and-procedural"],
+        "excerpts": []
+      }
+    }
+  },
+  "34_unsafe_rust": {
+    "description": "Encapsulates raw pointer slicing (`split_at_mut_safe`), `MaybeUninit<T>` (`FixedRing<T>`), `unsafe trait ZeroSafe`, and Edition 2024 `#[unsafe(no_mangle)]` FFI.",
+    "concepts": [
+      { "label": "Unsafe Rust & FFI", "topicId": "unsafe-rust-and-ffi" }
+    ],
+    "commands": [
+      "cargo run -p unsafe_rust",
+      "cargo test -p unsafe_rust"
+    ],
+    "notes": ["Every `unsafe` block carries an explicit `// SAFETY:` proof and unit tests verify `Drop` count."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Implements `split_at_mut_safe`, `FixedRing<T>`, `ZeroSafe`, and `rustvault_ffi_add`.",
+        "symbols": ["split_at_mut_safe()", "struct FixedRing<T>", "unsafe trait ZeroSafe", "rustvault_ffi_add()"],
+        "concepts": ["unsafe-rust-and-ffi"],
+        "excerpts": []
+      }
+    }
+  },
+  "35_std_deep_dive": {
+    "description": "Standard library CLI utility exercising `std::path`, `std::fs`, buffered `BufReader`, `Instant`, `OnceLock`, `env`, and shell-free `process::Command`.",
+    "concepts": [
+      { "label": "Standard Library Deep Dive", "topicId": "std-library-fs-io-process" }
+    ],
+    "commands": [
+      "cargo run -p std_deep_dive",
+      "cargo test -p std_deep_dive"
+    ],
+    "notes": ["Isolates filesystem unit tests in `std::env::temp_dir()` and cleans up afterward."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Implements `inspect_file`, `list_files_with_ext`, `default_extension`, and `query_cargo_version`.",
+        "symbols": ["struct FileStats", "inspect_file()", "list_files_with_ext()", "query_cargo_version()"],
+        "concepts": ["std-library-fs-io-process"],
+        "excerpts": []
+      }
+    }
+  },
+  "36_testing_fundamentals": {
+    "description": "Demonstrates unit tests (`#[cfg(test)]`), external `tests/ledger_integration.rs`, RAII `Drop` fixtures, custom assertions, `#[should_panic(expected = ...)]`, and `#[ignore]` stress tests.",
+    "concepts": [
+      { "label": "Testing Fundamentals & Fixtures", "topicId": "testing-fundamentals-and-fixtures" }
+    ],
+    "commands": [
+      "cargo test -p testing_fundamentals",
+      "cargo test -p testing_fundamentals -- --ignored"
+    ],
+    "notes": ["Paired with external `tests/store_integration.rs` added to `11_modules_and_crates`."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Defines `Ledger`, `LedgerError`, private `normalize_account`, and unit tests with `TempDirFixture`.",
+        "symbols": ["struct Ledger", "enum LedgerError", "TempDirFixture", "assert_balance_eq()"],
+        "concepts": ["testing-fundamentals-and-fixtures"],
+        "excerpts": []
+      },
+      "tests/ledger_integration.rs": {
+        "responsibility": "Black-box integration tests importing `testing_fundamentals` as an external crate.",
+        "symbols": ["integration_public_api_deposit_and_withdraw()"],
+        "concepts": ["testing-fundamentals-and-fixtures"],
+        "excerpts": []
+      }
+    }
+  },
+  "37_advanced_testing": {
+    "description": "Covers runnable `///` doctests, macro-parameterized test suites, property invariant tests, JSON snapshots, trait test doubles (`InMemoryOrderRepo`), and `#[tokio::test]` Axum `oneshot` integration tests.",
+    "concepts": [
+      { "label": "Advanced Testing & Mocks", "topicId": "advanced-testing-doctests-and-mocks" },
+      { "label": "Axum Servers & Oneshot", "topicId": "axum-servers-routing-and-handlers" }
+    ],
+    "commands": [
+      "cargo test -p advanced_testing",
+      "cargo test -p advanced_testing --doc"
+    ],
+    "notes": ["Demonstrates trait-backed fake/spy repository alongside Axum 0.8 `Router`."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Provides `apply_discount_cents` (doctested), `OrderRepository` trait, `InMemoryOrderRepo`, and `build_api`.",
+        "symbols": ["apply_discount_cents()", "trait OrderRepository", "struct InMemoryOrderRepo", "build_api()"],
+        "concepts": ["advanced-testing-doctests-and-mocks"],
+        "excerpts": []
+      },
+      "tests/api_integration.rs": {
+        "responsibility": "Async `#[tokio::test]` suite testing `POST /orders` and `GET /orders/{id}` via `oneshot`.",
+        "symbols": ["integration_create_and_fetch_order_via_oneshot()"],
+        "concepts": ["advanced-testing-doctests-and-mocks"],
+        "excerpts": []
+      }
+    }
+  },
+  "38_code_quality_and_tooling": {
+    "description": "Establishes workspace quality gates covering `rustfmt`, `clippy -D warnings`, `rustdoc` link verification, `cargo audit`, `cargo deny`, and `cargo tree`.",
+    "concepts": [
+      { "label": "Code Quality, Clippy & Rustdoc", "topicId": "code-quality-clippy-and-rustdoc" },
+      { "label": "Cargo Workspaces & Features", "topicId": "cargo-features-profiles-and-workspaces" }
+    ],
+    "commands": [
+      "cargo run -p code_quality_and_tooling",
+      "cargo clippy -p code_quality_and_tooling --all-targets -- -D warnings"
+    ],
+    "notes": ["Enables `#![warn(clippy::all, rustdoc::broken_intra_doc_links)]` at crate root."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Defines `QualityCheck`, `workspace_quality_pipeline`, and `format_pipeline_report`.",
+        "symbols": ["struct QualityCheck", "workspace_quality_pipeline()", "format_pipeline_report()"],
+        "concepts": ["code-quality-clippy-and-rustdoc"],
+        "excerpts": []
+      }
+    }
+  },
+  "39_error_handling_architecture": {
+    "description": "Production error layering using `thiserror` (`DomainError`), `Error::source()` causal chains (`ContextError`), and `AppError -> IntoResponse` that logs internals while sanitizing 500 JSON bodies.",
+    "concepts": [
+      { "label": "Error Handling Architecture", "topicId": "error-handling-architecture-thiserror" },
+      { "label": "Option & Result Error Handling", "topicId": "option-and-result-error-handling" }
+    ],
+    "commands": [
+      "cargo run -p error_handling_architecture",
+      "cargo test -p error_handling_architecture"
+    ],
+    "notes": ["Tests assert database credentials/details never leak into HTTP 500 JSON payloads."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Defines `DomainError`, `StorageFailure`, `ContextExt`, `AppError`, and `format_error_chain`.",
+        "symbols": ["enum DomainError", "struct ContextError", "enum AppError", "format_error_chain()"],
+        "concepts": ["error-handling-architecture-thiserror"],
+        "excerpts": []
+      }
+    }
+  },
+  "40_performance_and_benchmarking": {
+    "description": "Compares allocation-heavy vs zero-copy tag counting with `std::hint::black_box`, `Instant` benchmarking, `HashMap::with_capacity`, and `--release` measurement principles.",
+    "concepts": [
+      { "label": "Performance & Benchmarking", "topicId": "performance-benchmarking-and-allocations" },
+      { "label": "Collections (Vec, String, HashMap)", "topicId": "collections-vec-string-hashmap" }
+    ],
+    "commands": [
+      "cargo run -p performance_and_benchmarking --release",
+      "cargo test -p performance_and_benchmarking"
+    ],
+    "notes": ["Always benchmark with `--release` so LLVM optimizations and inlining apply."],
+    "fileGuides": {
+      "src/lib.rs": {
+        "responsibility": "Implements `count_tags_naive`, `count_tags_optimized`, and `benchmark_op`.",
+        "symbols": ["count_tags_naive()", "count_tags_optimized()", "benchmark_op()"],
+        "concepts": ["performance-benchmarking-and-allocations"],
+        "excerpts": []
+      }
+    }
+  }
+}

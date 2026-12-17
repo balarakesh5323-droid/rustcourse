@@ -1,0 +1,13 @@
+[package]
+name = "cargo_and_project_management"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 26: Cargo workspaces, Cargo.lock vs Cargo.toml, semver, features, profiles, and cfg compilation."
+
+[features]
+default = ["compact-output"]
+compact-output = []
+pretty-banner = ["cargo_workspace_core/strict-slugs"]
+
+[dependencies]
+cargo_workspace_core = { path = "../26_cargo_workspace_core" }

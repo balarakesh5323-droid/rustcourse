@@ -1,0 +1,8 @@
+[package]
+name = "macros"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 33: Declarative macro_rules! (repetition, fragments, hygiene) and procedural macros."
+
+[dependencies]
+macros_derive = { path = "../33_macros_derive" }

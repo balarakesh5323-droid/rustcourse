@@ -1,0 +1,8 @@
+[package]
+name = "macros_derive"
+version = "0.1.0"
+edition = "2024"
+description = "Procedural macro companion crate for Lesson 33 (zero external dependencies)."
+
+[lib]
+proc-macro = true

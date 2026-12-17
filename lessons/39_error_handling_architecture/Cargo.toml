@@ -1,0 +1,13 @@
+[package]
+name = "error_handling_architecture"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 39: Domain vs Application errors, thiserror, error source chains, context wrapping, and leak-free HTTP responses."
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }

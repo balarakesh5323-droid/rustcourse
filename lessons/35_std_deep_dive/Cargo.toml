@@ -1,0 +1,5 @@
+[package]
+name = "std_deep_dive"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 35: Rust standard library tour (fs, path, io, time, process, env, sync::OnceLock)."

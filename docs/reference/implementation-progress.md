@@ -1,0 +1,49 @@
+# RustVault Implementation Progress Checklist
+
+- [x] **Phase 1 – Repository Audit**
+  - [x] Inspect root `Cargo.toml` & workspace layout
+  - [x] Audit Lessons 01–05 (`Cargo.toml`, `README.md`, `src/main.rs`)
+  - [x] Audit Lessons 06–10 (`Cargo.toml`, `README.md`, `src/main.rs`)
+  - [x] Audit Lessons 11–15 (`Cargo.toml`, `README.md`, `src/*.rs`, `src/bin/summarize.rs`)
+  - [x] Audit Lessons 16–20 (`Cargo.toml`, `README.md`, `migrations/*.sql`, `src/main.rs`)
+  - [x] Audit Lessons 21–25 (`Cargo.toml`, `README.md`, `src/main.rs`)
+  - [x] Write `docs/reference/repository-audit.md`
+- [x] **Phase 2 – Content Extraction & Schema Design**
+  - [x] Document `docs/reference/content-schema.md`
+  - [x] Document `docs/reference/architecture.md`
+  - [x] Document `docs/reference/adding-topics.md`
+  - [x] Create `reference-content/` categories (7), topics (25), syntax entries (91), comparisons (22), error cookbook entries (14), code snippets (21), patterns/glossary, and project guides (25)
+  - [x] Build workspace project indexer script (`reference-app/scripts/index-projects.mjs`)
+- [x] **Phase 3 – Application Foundation**
+  - [x] Scaffold Vite + React + TypeScript + Tailwind CSS v4 app in `reference-app/`
+  - [x] Configure Shiki (`shiki/core` + JS regex engine) Rust syntax highlighting and copy-to-clipboard utilities
+  - [x] Implement content loader, strict TypeScript types, and schema validator
+- [x] **Phase 4 – Main Navigation and Dashboard**
+  - [x] Implement responsive documentation shell (data-driven sidebar, topbar with breadcrumbs/theme/shortcuts/recent, main + TOC)
+  - [x] Implement Dashboard with stats, quick shortcuts, recent/bookmarked cards, categories, and patterns
+- [x] **Phase 5 – Search Engine**
+  - [x] Build MiniSearch local full-text index across topics, syntax, code, projects, errors, comparisons, and personal notes
+  - [x] Implement `Ctrl+K` command palette & dedicated `/search` page with category/project/difficulty filters, match highlighting, and search history
+- [x] **Phase 6 – Rust Reference**
+  - [x] Implement Topic Reference page (all 16 structured sections, TOC, line-by-line explanations, official docs links, prev/next)
+  - [x] Implement Syntax Reference page grouped by category with minimal template, example, explanation, common mistake, and topic links
+- [x] **Phase 7 – Project Explorer**
+  - [x] Implement Project Catalog and Project Detail pages for all 25 lessons
+  - [x] Support file tree browsing, source-file responsibilities, line-referenced excerpts, and concept-to-topic links
+- [x] **Phase 8 – Comparisons, Error Cookbook, and Code Snippets**
+  - [x] Implement Comparison Center with comparison tables, memory/perf trade-offs, and practical code
+  - [x] Implement Error Cookbook with reproducible examples, broken vs fixed code, and explanations
+  - [x] Implement reusable Code Snippets library with category filters, favorites, and copy feedback
+- [x] **Phase 9 – Personal Knowledge Management**
+  - [x] Implement LocalStorage persistence for bookmarks, favorite snippets, recently viewed, personal notes, custom tags, and understood/revision status
+  - [x] Implement My Notes, Bookmarks, Recently Viewed, and Settings pages with JSON/Markdown export
+- [x] **Phase 10 – Content Extension System**
+  - [x] Implement Content Studio (`/studio`) that validates against canonical schema and exports Markdown/JSON files
+  - [x] Support importing custom content bundles into local workspace & search index immediately
+- [x] **Phase 11 – Testing and Polish**
+  - [x] Run content validation (`npm run validate:content`)
+  - [x] Run TypeScript typecheck (`npm run typecheck`)
+  - [x] Run ESLint (`npm run lint`)
+  - [x] Run automated search, filter, and `rustc --edition 2024` snippet tests (`npm test`)
+  - [x] Run production build (`npm run build`)
+  - [x] Verify existing Cargo workspace (`lessons/`, `Cargo.toml`, `Cargo.lock`) untouched

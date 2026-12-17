@@ -1,0 +1,5 @@
+[package]
+name = "advanced_traits"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 29: Associated types, supertraits, blanket impls, orphan rules, TryFrom, ToOwned, and HRTBs."

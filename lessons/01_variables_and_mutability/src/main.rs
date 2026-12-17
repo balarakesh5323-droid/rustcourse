@@ -77,8 +77,9 @@ fn shadowing() {
     println!("== Shadowing ==");
 
     let spaces = "   ";
+    let original = spaces;
     let spaces = spaces.len(); // new `spaces` of type usize, not &str
-    println!("'{spaces}' has length {spaces}");
+    println!("'{original}' has length {spaces}");
 
     // Classic shadowing example: convert and transform in one place.
     let parsed = "42".parse::<i32>().unwrap(); // i32
@@ -106,8 +107,8 @@ fn constants() {
     const MINUTES_PER_HOUR: u64 = 60;
     const HOURS_PER_DAY: u64 = 24;
 
-    let seconds_in_a_day = SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY;
-    println!("seconds in a day = {seconds_in_a_day}\n");
+    const SECONDS_IN_A_DAY: u64 = SECONDS_PER_MINUTE * MINUTES_PER_HOUR * HOURS_PER_DAY;
+    println!("seconds in a day (compile-time const) = {SECONDS_IN_A_DAY}\n");
 }
 
 /// Variables can be type-annotated, and the compiler usually infers the type.
@@ -134,4 +135,18 @@ fn types_and_inference() {
     println!(
         "{initial}: age {age} (+12 = {sum}), {temperature}°C = {fahrenheit:.1}°F, fun? {is_rust_fun}"
     );
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn compile_time_const_and_shadowing() {
+        const DAY_SECS: u64 = 60 * 60 * 24;
+        assert_eq!(DAY_SECS, 86_400);
+
+        let val = "21";
+        let val: i32 = val.parse().expect("valid integer literal");
+        let val = val * 2;
+        assert_eq!(val, 42);
+    }
 }

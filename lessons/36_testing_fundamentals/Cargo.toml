@@ -1,0 +1,5 @@
+[package]
+name = "testing_fundamentals"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 36: Unit tests, integration tests, fixtures, RAII teardown, should_panic, and test filtering."

@@ -1,0 +1,5 @@
+[package]
+name = "advanced_memory_management"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 30: Drop order, DerefMut, Cell, Cow, Weak reference cycles, and thread-safe RwLock cache."

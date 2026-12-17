@@ -292,18 +292,19 @@ fn capstone_parallel_word_count() {
     // chunks, one per worker thread, and let the workers REPORT BACK:
     let words: Vec<&'static str> = text.split_whitespace().collect();
     let (tx, rx) = mpsc::channel();
+    let mut handles = Vec::new();
 
     for chunk in words.chunks(4).map(|c| c.to_vec()) {
         // ^ each chunk is OWNED (a Vec) — threads need 'static data
         //   (Lesson 13), and owned chunks of 'static strs are 'static.
         let tx = tx.clone();
-        thread::spawn(move || {
+        handles.push(thread::spawn(move || {
             let mut counts: HashMap<&str, u32> = HashMap::new();
             for word in chunk {
                 *counts.entry(word).or_insert(0) += 1; // Lesson 09's entry API
             }
             tx.send(counts).unwrap();
-        });
+        }));
     }
     drop(tx); // close the channel once every worker clone is done
 
@@ -314,6 +315,9 @@ fn capstone_parallel_word_count() {
         for (word, n) in report {
             *total.entry(word).or_insert(0) += n;
         }
+    }
+    for handle in handles {
+        handle.join().expect("worker thread completed without panic");
     }
 
     // Rank — same deterministic tie-break as Lesson 09:
@@ -386,5 +390,16 @@ fn block_on<F: Future>(future: F) -> F::Output {
             Poll::Ready(value) => return value,
             Poll::Pending => std::thread::yield_now(), // spin — toy only!
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tick_future_completes_on_third_poll() {
+        let polls = block_on(Tick { polls: 0 });
+        assert_eq!(polls, 3);
     }
 }

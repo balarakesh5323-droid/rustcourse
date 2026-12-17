@@ -1,0 +1,51 @@
+[
+  {
+    "id": "rust-fundamentals",
+    "title": "Rust Fundamentals",
+    "description": "Variables, mutability, shadowing, scalar & compound types, functions, expressions, and control flow.",
+    "icon": "Terminal",
+    "order": 1
+  },
+  {
+    "id": "ownership-and-memory",
+    "title": "Ownership and Memory",
+    "description": "Move semantics, Copy vs Clone, borrowing rules, references, slices, and lifetime guarantees.",
+    "icon": "ShieldCheck",
+    "order": 2
+  },
+  {
+    "id": "types-and-data-structures",
+    "title": "Types and Data Structures",
+    "description": "Structs, methods, enums, pattern matching, Option/Result, Vec, String, and HashMap.",
+    "icon": "Boxes",
+    "order": 3
+  },
+  {
+    "id": "traits-and-generics",
+    "title": "Traits and Generics",
+    "description": "Shared behavior, trait bounds, where clauses, associated types, From/Into, and trait objects.",
+    "icon": "Puzzle",
+    "order": 4
+  },
+  {
+    "id": "advanced-rust",
+    "title": "Advanced Rust",
+    "description": "Modules & crates, closures, iterators, smart pointers (Box, Rc, RefCell), Deref, and Drop.",
+    "icon": "Cpu",
+    "order": 5
+  },
+  {
+    "id": "async-and-concurrency",
+    "title": "Async and Concurrency",
+    "description": "Threads, scoped threads, mpsc channels, Arc<Mutex<T>>, Futures, async/await, and Tokio tasks.",
+    "icon": "Zap",
+    "order": 6
+  },
+  {
+    "id": "rust-backend-development",
+    "title": "Rust Backend Development",
+    "description": "Axum, Serde, SQLx/PostgreSQL, S3 storage, Redis rate limiting, JWT auth, OpenAPI, RBAC, and multi-tenancy.",
+    "icon": "Server",
+    "order": 7
+  }
+]

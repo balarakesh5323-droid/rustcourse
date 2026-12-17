@@ -1,0 +1,156 @@
+{
+  "quickShortcuts": [
+    {
+      "id": "shortcut-trait",
+      "question": "How do I implement a trait?",
+      "targetType": "topic",
+      "targetId": "traits-and-generics",
+      "badge": "Traits"
+    },
+    {
+      "id": "shortcut-errors",
+      "question": "How do I handle errors?",
+      "targetType": "topic",
+      "targetId": "option-and-result-error-handling",
+      "badge": "Errors"
+    },
+    {
+      "id": "shortcut-result",
+      "question": "How do I return Result<T, E>?",
+      "targetType": "syntax",
+      "targetId": "syntax-error-handling",
+      "badge": "Syntax"
+    },
+    {
+      "id": "shortcut-arc-mutex",
+      "question": "How do I use Arc<Mutex<T>>?",
+      "targetType": "topic",
+      "targetId": "async-concurrency-and-arc-mutex",
+      "badge": "Concurrency"
+    },
+    {
+      "id": "shortcut-serde",
+      "question": "How do I deserialize JSON?",
+      "targetType": "topic",
+      "targetId": "serde-serialization-and-json",
+      "badge": "Serde"
+    },
+    {
+      "id": "shortcut-axum-handler",
+      "question": "How do I create an Axum handler?",
+      "targetType": "topic",
+      "targetId": "axum-servers-routing-and-handlers",
+      "badge": "Axum"
+    },
+    {
+      "id": "shortcut-postgres",
+      "question": "How do I use PostgreSQL?",
+      "targetType": "topic",
+      "targetId": "postgresql-and-sqlx-crud",
+      "badge": "SQLx"
+    },
+    {
+      "id": "shortcut-middleware",
+      "question": "How do I create middleware?",
+      "targetType": "topic",
+      "targetId": "axum-middleware-and-extractors",
+      "badge": "Middleware"
+    }
+  ],
+  "commonPatterns": [
+    {
+      "id": "pattern-newtype",
+      "title": "Newtype Wrapper",
+      "summary": "Zero-cost type safety over primitives using single-field tuple structs.",
+      "snippetId": "snippet-newtype-pattern",
+      "topicId": "structs-and-methods"
+    },
+    {
+      "id": "pattern-app-error",
+      "title": "Unified AppError -> IntoResponse",
+      "summary": "Convert domain and SQLx/Redis errors into structured HTTP responses via `?`.",
+      "snippetId": "snippet-error-enum",
+      "topicId": "postgresql-and-sqlx-crud"
+    },
+    {
+      "id": "pattern-from-ref",
+      "title": "Substate Extraction with FromRef",
+      "summary": "Inject focused sub-dependencies into Axum handlers without coupling to full AppState.",
+      "snippetId": "snippet-shared-state",
+      "topicId": "axum-middleware-and-extractors"
+    },
+    {
+      "id": "pattern-short-lock",
+      "title": "Short-Scoped Mutex Guard",
+      "summary": "Lock `Mutex<T>`, mutate or clone data, and drop the guard before any `.await`.",
+      "snippetId": "snippet-arc-mutex",
+      "topicId": "async-concurrency-and-arc-mutex"
+    },
+    {
+      "id": "pattern-builder",
+      "title": "Typed Builder Pattern",
+      "summary": "Construct complex structs with validated defaults cleanly.",
+      "snippetId": "snippet-builder-pattern",
+      "topicId": "structs-and-methods"
+    },
+    {
+      "id": "pattern-oneshot-test",
+      "title": "In-Process Tower Oneshot Testing",
+      "summary": "Test Axum routers without binding TCP sockets using `tower::ServiceExt::oneshot`.",
+      "snippetId": "snippet-integration-test",
+      "topicId": "axum-servers-routing-and-handlers"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Ownership",
+      "definition": "Rust's compile-time rule that every value has a single owner variable responsible for dropping it when out of scope.",
+      "topicId": "ownership-and-borrowing"
+    },
+    {
+      "term": "Borrowing",
+      "definition": "Creating a reference (`&T` shared or `&mut T` exclusive) to access data without taking ownership.",
+      "topicId": "ownership-and-borrowing"
+    },
+    {
+      "term": "Lifetime ('a)",
+      "definition": "A compile-time generic parameter describing how long a reference remains valid relative to other references.",
+      "topicId": "lifetimes-and-elision"
+    },
+    {
+      "term": "Monomorphization",
+      "definition": "Compile-time specialization where generic functions/types are stamped out for each concrete type, giving zero-cost static dispatch.",
+      "topicId": "traits-and-generics"
+    },
+    {
+      "term": "Trait Object (dyn Trait)",
+      "definition": "An unsized type representing any concrete type implementing `Trait`, accessed via fat pointer (`&dyn Trait` or `Box<dyn Trait>`) using dynamic dispatch.",
+      "topicId": "traits-and-generics"
+    },
+    {
+      "term": "Interior Mutability",
+      "definition": "Mutating data behind an immutable reference (`&T`) with borrowing rules enforced at runtime (`Cell`/`RefCell`) or via synchronization (`Mutex`/`RwLock`).",
+      "topicId": "smart-pointers-box-rc-refcell"
+    },
+    {
+      "term": "Deref Coercion",
+      "definition": "Automatic compiler conversion of `&T` to `&U` when `T: Deref<Target = U>` (e.g., `&String` -> `&str`, `&Box<T>` -> `&T`).",
+      "topicId": "smart-pointers-box-rc-refcell"
+    },
+    {
+      "term": "Send & Sync",
+      "definition": "Marker traits: `Send` means safe to transfer ownership across threads; `Sync` means `&T` is safe to share across threads.",
+      "topicId": "async-concurrency-and-arc-mutex"
+    },
+    {
+      "term": "Extractor (Axum)",
+      "definition": "A type implementing `FromRequestParts` or `FromRequest` that parses HTTP request data declaratively in handler parameters.",
+      "topicId": "axum-middleware-and-extractors"
+    },
+    {
+      "term": "RAII Guard",
+      "definition": "A smart wrapper (such as `MutexGuard` or `RefMut`) whose `Drop` implementation automatically releases a lock or borrow when leaving scope.",
+      "topicId": "smart-pointers-box-rc-refcell"
+    }
+  ]
+}

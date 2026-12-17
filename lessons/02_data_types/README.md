@@ -36,7 +36,7 @@ cargo run -p data_types
    Comment the line back out when done.
 2. **Division trap.** In `floating_point()`, change `precise` to `7 / 2`
    (integers) and observe the truncated result. Then think about what
-   `7.0 / 2.0 * 2 == 7.0` evaluates to and why floats can surprise you.
+   `7.0 / 2.0 * 2.0 == 7.0` evaluates to and why floats can surprise you.
 3. **Array out of bounds.** Uncomment `let boom = nums[10];` in `arrays()`,
    run, and read the panic message ("index out of bounds"). Then replace it
    with `let maybe = nums.get(10);` and observe the safe `None` instead.
@@ -48,4 +48,4 @@ cargo run -p data_types
 
 ## What's next
 
-Lesson 04: how code works — the stack vs. the heap, ownership, and borrowing.
+Lesson 03: functions — parameters, statements vs. expressions, implicit returns, and recursion.

@@ -1,0 +1,5 @@
+[package]
+name = "unsafe_rust"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 34: Raw pointers, unsafe blocks/fns, Edition 2024 unsafe rules, FFI, and safe abstractions."

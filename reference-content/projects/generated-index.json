@@ -1,0 +1,2724 @@
+{
+  "generatedAt": "2026-12-17T12:39:01.986Z",
+  "workspaceRoot": "C:/Users/balar/RustroverProjects/RustDemo",
+  "totalProjects": 42,
+  "projects": [
+    {
+      "id": "01_variables_and_mutability",
+      "lessonNumber": 1,
+      "title": "Variables And Mutability",
+      "packageName": "variables_and_mutability",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/01_variables_and_mutability",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/01_variables_and_mutability",
+      "readmeSummary": "From the repository root:",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "variables_and_mutability",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/01_variables_and_mutability/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/01_variables_and_mutability/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 94
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/01_variables_and_mutability/README.md",
+          "kind": "readme",
+          "lines": 47,
+          "bytes": 1670
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/01_variables_and_mutability/src/main.rs",
+          "kind": "rust",
+          "lines": 153,
+          "bytes": 5258
+        }
+      ],
+      "totalLines": 206
+    },
+    {
+      "id": "02_data_types",
+      "lessonNumber": 2,
+      "title": "Data Types",
+      "packageName": "data_types",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/02_data_types",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/02_data_types",
+      "readmeSummary": "Rust is **statically typed**: every value has a type known at compile time. Types split into **scalar** (one value) and **compound** (multiple values) groups.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "data_types",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/02_data_types/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/02_data_types/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 80
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/02_data_types/README.md",
+          "kind": "readme",
+          "lines": 51,
+          "bytes": 2641
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/02_data_types/src/main.rs",
+          "kind": "rust",
+          "lines": 259,
+          "bytes": 9156
+        }
+      ],
+      "totalLines": 316
+    },
+    {
+      "id": "03_functions",
+      "lessonNumber": 3,
+      "title": "Functions",
+      "packageName": "functions",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/03_functions",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/03_functions",
+      "readmeSummary": "From the repository root:",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "functions",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/03_functions/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/03_functions/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 79
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/03_functions/README.md",
+          "kind": "readme",
+          "lines": 45,
+          "bytes": 2159
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/03_functions/src/main.rs",
+          "kind": "rust",
+          "lines": 191,
+          "bytes": 6209
+        }
+      ],
+      "totalLines": 242
+    },
+    {
+      "id": "04_control_flow",
+      "lessonNumber": 4,
+      "title": "Control Flow",
+      "packageName": "control_flow",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/04_control_flow",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/04_control_flow",
+      "readmeSummary": "From the repository root:",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "control_flow",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/04_control_flow/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/04_control_flow/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 82
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/04_control_flow/README.md",
+          "kind": "readme",
+          "lines": 63,
+          "bytes": 3862
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/04_control_flow/src/main.rs",
+          "kind": "rust",
+          "lines": 403,
+          "bytes": 13103
+        }
+      ],
+      "totalLines": 472
+    },
+    {
+      "id": "05_ownership",
+      "lessonNumber": 5,
+      "title": "Ownership",
+      "packageName": "ownership",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/05_ownership",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/05_ownership",
+      "readmeSummary": "From the repository root:",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "ownership",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/05_ownership/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/05_ownership/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 79
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/05_ownership/README.md",
+          "kind": "readme",
+          "lines": 70,
+          "bytes": 3552
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/05_ownership/src/main.rs",
+          "kind": "rust",
+          "lines": 337,
+          "bytes": 13122
+        }
+      ],
+      "totalLines": 413
+    },
+    {
+      "id": "06_structs",
+      "lessonNumber": 6,
+      "title": "Structs",
+      "packageName": "structs",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/06_structs",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/06_structs",
+      "readmeSummary": "- **Money in integer cents** — floats lie about decimals (Lesson 02). Real banking code stores cents. - **Validate, don't panic** — `withdraw` returns `false` on insufficient funds; the caller decides. - **Consuming methods model state transitions** — `close(self)` makes \"use after close\" a compile error, not a runtime",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "structs",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/06_structs/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/06_structs/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 77
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/06_structs/README.md",
+          "kind": "readme",
+          "lines": 69,
+          "bytes": 3621
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/06_structs/src/main.rs",
+          "kind": "rust",
+          "lines": 374,
+          "bytes": 12369
+        }
+      ],
+      "totalLines": 449
+    },
+    {
+      "id": "07_enums_and_pattern_matching",
+      "lessonNumber": 7,
+      "title": "Enums And Pattern Matching",
+      "packageName": "enums_and_pattern_matching",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/07_enums_and_pattern_matching",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/07_enums_and_pattern_matching",
+      "readmeSummary": "- `Option` and `Result` appear in nearly every Rust signature — read them as \"maybe a value\" and \"success or failure\". - `?` is the most common operator in real Rust code; error propagation is the default style. - State-machine enums (orders, jobs, connections) turn \"what state is this in?\" into a compile-time-checked ",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "enums_and_pattern_matching",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/07_enums_and_pattern_matching/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/07_enums_and_pattern_matching/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 96
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/07_enums_and_pattern_matching/README.md",
+          "kind": "readme",
+          "lines": 73,
+          "bytes": 3935
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/07_enums_and_pattern_matching/src/main.rs",
+          "kind": "rust",
+          "lines": 362,
+          "bytes": 12698
+        }
+      ],
+      "totalLines": 441
+    },
+    {
+      "id": "08_option_and_result",
+      "lessonNumber": 8,
+      "title": "Option And Result",
+      "packageName": "option_and_result",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/08_option_and_result",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/08_option_and_result",
+      "readmeSummary": "- Real code defines its **own error types** and converts std errors into them with `map_err` — std errors describe mechanics, your errors describe meaning. - Prefer `?` + custom errors in app/library code; `unwrap`/`expect` are for prototypes and true \"can't happen\" bugs (always with a message). - Combinators (`map` / ",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "option_and_result",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/08_option_and_result/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/08_option_and_result/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 87
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/08_option_and_result/README.md",
+          "kind": "readme",
+          "lines": 77,
+          "bytes": 4863
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/08_option_and_result/src/main.rs",
+          "kind": "rust",
+          "lines": 351,
+          "bytes": 13499
+        }
+      ],
+      "totalLines": 434
+    },
+    {
+      "id": "09_collections",
+      "lessonNumber": 9,
+      "title": "Collections",
+      "packageName": "collections",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/09_collections",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/09_collections",
+      "readmeSummary": "- Prefer `.get()` when an index might be invalid; use `[]` when it *must* exist (and let a panic be the bug report). - The entry API is the idiom behind nearly every counting/grouping task — memorize `*map.entry(k).or_insert(0) += 1`. - HashMap iteration order is random — sort (with `then_with` tie-breakers) whenever o",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "collections",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/09_collections/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/09_collections/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 81
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/09_collections/README.md",
+          "kind": "readme",
+          "lines": 68,
+          "bytes": 3922
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/09_collections/src/main.rs",
+          "kind": "rust",
+          "lines": 317,
+          "bytes": 11360
+        }
+      ],
+      "totalLines": 391
+    },
+    {
+      "id": "10_traits_and_generics",
+      "lessonNumber": 10,
+      "title": "Traits And Generics",
+      "packageName": "traits_and_generics",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/10_traits_and_generics",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/10_traits_and_generics",
+      "readmeSummary": "- Nearly every Rust API is trait-based — `Iterator`, `Display`, `Clone`, `From`/`Into`... learning traits *is* learning the standard library. - Prefer generics (zero-cost, more optimization headroom); reach for `Box<dyn Trait>` when you need *different* types in one collection. - Default methods are how libraries add c",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "traits_and_generics",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/10_traits_and_generics/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/10_traits_and_generics/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 89
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/10_traits_and_generics/README.md",
+          "kind": "readme",
+          "lines": 73,
+          "bytes": 4011
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/10_traits_and_generics/src/main.rs",
+          "kind": "rust",
+          "lines": 369,
+          "bytes": 11468
+        }
+      ],
+      "totalLines": 448
+    },
+    {
+      "id": "11_modules_and_crates",
+      "lessonNumber": 11,
+      "title": "Modules And Crates",
+      "packageName": "modules_and_crates",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/11_modules_and_crates",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/11_modules_and_crates",
+      "readmeSummary": "This lesson breaks the single-file pattern: the lesson **is** a multi-file crate. A small task tracker, split into layers the way real projects are.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "modules_and_crates",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/11_modules_and_crates/src/lib.rs"
+        },
+        {
+          "name": "modules_and_crates",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/11_modules_and_crates/src/main.rs"
+        },
+        {
+          "name": "summarize",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/11_modules_and_crates/src/bin/summarize.rs"
+        },
+        {
+          "name": "store_integration",
+          "kind": [
+            "test"
+          ],
+          "srcPath": "lessons/11_modules_and_crates/tests/store_integration.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/11_modules_and_crates/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 88
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/11_modules_and_crates/README.md",
+          "kind": "readme",
+          "lines": 87,
+          "bytes": 4682
+        },
+        {
+          "relativePath": "src/bin/summarize.rs",
+          "repoPath": "lessons/11_modules_and_crates/src/bin/summarize.rs",
+          "kind": "rust",
+          "lines": 23,
+          "bytes": 909
+        },
+        {
+          "relativePath": "src/domain.rs",
+          "repoPath": "lessons/11_modules_and_crates/src/domain.rs",
+          "kind": "rust",
+          "lines": 57,
+          "bytes": 1645
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/11_modules_and_crates/src/lib.rs",
+          "kind": "rust",
+          "lines": 35,
+          "bytes": 1452
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/11_modules_and_crates/src/main.rs",
+          "kind": "rust",
+          "lines": 143,
+          "bytes": 6038
+        },
+        {
+          "relativePath": "src/report.rs",
+          "repoPath": "lessons/11_modules_and_crates/src/report.rs",
+          "kind": "rust",
+          "lines": 38,
+          "bytes": 1261
+        },
+        {
+          "relativePath": "src/store.rs",
+          "repoPath": "lessons/11_modules_and_crates/src/store.rs",
+          "kind": "rust",
+          "lines": 98,
+          "bytes": 3001
+        },
+        {
+          "relativePath": "tests/store_integration.rs",
+          "repoPath": "lessons/11_modules_and_crates/tests/store_integration.rs",
+          "kind": "rust",
+          "lines": 21,
+          "bytes": 734
+        }
+      ],
+      "totalLines": 508
+    },
+    {
+      "id": "12_iterators_and_closures",
+      "lessonNumber": 12,
+      "title": "Iterators And Closures",
+      "packageName": "iterators_and_closures",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/12_iterators_and_closures",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/12_iterators_and_closures",
+      "readmeSummary": "Lesson 08 gave closures a five-minute quickstart; Lesson 09 met iterators as a toolkit of methods. This lesson opens both up: how closures *capture* their environment, and the `Iterator` trait underneath every `for` loop and chain.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "iterators_and_closures",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/12_iterators_and_closures/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/12_iterators_and_closures/Cargo.toml",
+          "kind": "manifest",
+          "lines": 7,
+          "bytes": 93
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/12_iterators_and_closures/README.md",
+          "kind": "readme",
+          "lines": 77,
+          "bytes": 4988
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/12_iterators_and_closures/src/main.rs",
+          "kind": "rust",
+          "lines": 356,
+          "bytes": 12692
+        }
+      ],
+      "totalLines": 440
+    },
+    {
+      "id": "13_lifetimes",
+      "lessonNumber": 13,
+      "title": "Lifetimes",
+      "packageName": "lifetimes",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/13_lifetimes",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/13_lifetimes",
+      "readmeSummary": "Lesson 05 promised that references never dangle. Lesson 08 wrote `find_name<'a>` and said \"don't worry about the syntax yet\". This lesson pays that debt: what lifetimes are, what the syntax means, when you must write it — and when elision writes it for you.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "lifetimes",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/13_lifetimes/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/13_lifetimes/Cargo.toml",
+          "kind": "manifest",
+          "lines": 7,
+          "bytes": 80
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/13_lifetimes/README.md",
+          "kind": "readme",
+          "lines": 82,
+          "bytes": 5180
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/13_lifetimes/src/main.rs",
+          "kind": "rust",
+          "lines": 333,
+          "bytes": 12081
+        }
+      ],
+      "totalLines": 422
+    },
+    {
+      "id": "14_smart_pointers",
+      "lessonNumber": 14,
+      "title": "Smart Pointers",
+      "packageName": "smart_pointers",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/14_smart_pointers",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/14_smart_pointers",
+      "readmeSummary": "Values own their data (Lesson 05), references borrow it (05/13), closures capture it (12). Smart pointers are a third way to hold data: structs that *own* what they point to and implement `Deref`, so `*` and method calls just work. No lifetimes anywhere — these are about owning differently.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "smart_pointers",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/14_smart_pointers/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/14_smart_pointers/Cargo.toml",
+          "kind": "manifest",
+          "lines": 7,
+          "bytes": 85
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/14_smart_pointers/README.md",
+          "kind": "readme",
+          "lines": 81,
+          "bytes": 5316
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/14_smart_pointers/src/main.rs",
+          "kind": "rust",
+          "lines": 399,
+          "bytes": 14154
+        }
+      ],
+      "totalLines": 487
+    },
+    {
+      "id": "15_async_and_concurrency",
+      "lessonNumber": 15,
+      "title": "Async And Concurrency",
+      "packageName": "async_and_concurrency",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/15_async_and_concurrency",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/15_async_and_concurrency",
+      "readmeSummary": "Lesson 13 promised the payoff for `'static`; Lesson 14 pointed here with `Arc<Mutex<T>>`. This lesson covers both concurrency models with **zero dependencies** — std threads, channels, shared state, and async built from `std::future` primitives including a toy executor you write yourself.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "async_and_concurrency",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/15_async_and_concurrency/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/15_async_and_concurrency/Cargo.toml",
+          "kind": "manifest",
+          "lines": 7,
+          "bytes": 92
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/15_async_and_concurrency/README.md",
+          "kind": "readme",
+          "lines": 82,
+          "bytes": 5789
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/15_async_and_concurrency/src/main.rs",
+          "kind": "rust",
+          "lines": 406,
+          "bytes": 15176
+        }
+      ],
+      "totalLines": 495
+    },
+    {
+      "id": "16_your_first_axum_server",
+      "lessonNumber": 16,
+      "title": "Your First Axum Server",
+      "packageName": "your_first_axum_server",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/16_your_first_axum_server",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/16_your_first_axum_server",
+      "readmeSummary": "Fifteen lessons of values, ownership, types, errors, iterators, lifetimes, smart pointers, and concurrency — and now a web server. This is the first lesson with dependencies: **axum** (built on tokio + hyper + tower). Every piece you need, you already own: handlers are async fns (15), a Router is a lazy Service (12/15)",
+      "dependencies": [
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros",
+            "net"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "your_first_axum_server",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/16_your_first_axum_server/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/16_your_first_axum_server/Cargo.toml",
+          "kind": "manifest",
+          "lines": 10,
+          "bytes": 278
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/16_your_first_axum_server/README.md",
+          "kind": "readme",
+          "lines": 111,
+          "bytes": 6755
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/16_your_first_axum_server/src/main.rs",
+          "kind": "rust",
+          "lines": 679,
+          "bytes": 23982
+        }
+      ],
+      "totalLines": 800
+    },
+    {
+      "id": "17_serde_and_serde_json",
+      "lessonNumber": 17,
+      "title": "Serde And Serde Json",
+      "packageName": "serde_and_serde_json",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/17_serde_and_serde_json",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/17_serde_and_serde_json",
+      "readmeSummary": "Lesson 16's server spoke JSON in every handler. This lesson opens the envelope: **serde** is Rust's serialization framework (one data model, many formats), **serde_json** is the JSON format — and together they are the plumbing under every config file, API payload, and log line in Rust. Everything is deterministic: no n",
+      "dependencies": [
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde_json",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "serde_and_serde_json",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/17_serde_and_serde_json/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/17_serde_and_serde_json/Cargo.toml",
+          "kind": "manifest",
+          "lines": 8,
+          "bytes": 156
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/17_serde_and_serde_json/README.md",
+          "kind": "readme",
+          "lines": 109,
+          "bytes": 6660
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/17_serde_and_serde_json/src/main.rs",
+          "kind": "rust",
+          "lines": 507,
+          "bytes": 18836
+        }
+      ],
+      "totalLines": 624
+    },
+    {
+      "id": "18_routing_and_handlers",
+      "lessonNumber": 18,
+      "title": "Routing And Handlers",
+      "packageName": "routing_and_handlers",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/18_routing_and_handlers",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/18_routing_and_handlers",
+      "readmeSummary": "Lesson 16 built a server in one go. This lesson takes the routing layer apart and rebuilds it deliberately: every extractor shape, every router combinator, middleware, and the state-type machinery underneath — with real HTTP requests fired at in-process routers (`oneshot`, no TCP, no ports). Two modes, like Lesson 16: ",
+      "dependencies": [
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "routing_and_handlers",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/18_routing_and_handlers/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/18_routing_and_handlers/Cargo.toml",
+          "kind": "manifest",
+          "lines": 11,
+          "bytes": 307
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/18_routing_and_handlers/README.md",
+          "kind": "readme",
+          "lines": 113,
+          "bytes": 7262
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/18_routing_and_handlers/src/main.rs",
+          "kind": "rust",
+          "lines": 1187,
+          "bytes": 41535
+        }
+      ],
+      "totalLines": 1311
+    },
+    {
+      "id": "19_axum_postgres_and_crud",
+      "lessonNumber": 19,
+      "title": "Axum PostgreSQL And Crud",
+      "packageName": "axum_postgres_and_crud",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/19_axum_postgres_and_crud",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/19_axum_postgres_and_crud",
+      "readmeSummary": "Lesson 18's capstone kept posts in an `Arc<Mutex<Vec<Post>>>` — honest work for a tutorial, not for a product. This lesson swaps the store for a real PostgreSQL database and builds the CRUD every backend actually runs on: create, find all, find by id, update, delete — plus the pieces that make a database-backed service",
+      "dependencies": [
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "chrono",
+          "req": "^0.4",
+          "features": [
+            "serde"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "sqlx",
+          "req": "^0.9",
+          "features": [
+            "runtime-tokio",
+            "postgres",
+            "macros",
+            "migrate",
+            "chrono"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "axum_postgres_and_crud",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/19_axum_postgres_and_crud/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/19_axum_postgres_and_crud/Cargo.toml",
+          "kind": "manifest",
+          "lines": 12,
+          "bytes": 422
+        },
+        {
+          "relativePath": "migrations/20260101000000_create_posts.sql",
+          "repoPath": "lessons/19_axum_postgres_and_crud/migrations/20260101000000_create_posts.sql",
+          "kind": "migration",
+          "lines": 17,
+          "bytes": 785
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/19_axum_postgres_and_crud/README.md",
+          "kind": "readme",
+          "lines": 154,
+          "bytes": 10341
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/19_axum_postgres_and_crud/src/main.rs",
+          "kind": "rust",
+          "lines": 1009,
+          "bytes": 36255
+        }
+      ],
+      "totalLines": 1192
+    },
+    {
+      "id": "20_s3_object_storage",
+      "lessonNumber": 20,
+      "title": "S3 Object Storage",
+      "packageName": "s3_object_storage",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/20_s3_object_storage",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/20_s3_object_storage",
+      "readmeSummary": "Lesson 19 gave the backend a database for ROWS. This lesson gives it a bucket for BLOBS — user files, images, backups, anything that isn't a row — through the S3 API, the lingua franca of object storage. The same code runs against real AWS or any S3-compatible server; only the endpoint and credentials change. Two modes",
+      "dependencies": [
+        {
+          "name": "aws-sdk-s3",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "aws-smithy-types",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [
+            "multipart"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "futures",
+          "req": "^0.3",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "s3_object_storage",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/20_s3_object_storage/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/20_s3_object_storage/Cargo.toml",
+          "kind": "manifest",
+          "lines": 13,
+          "bytes": 362
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/20_s3_object_storage/README.md",
+          "kind": "readme",
+          "lines": 150,
+          "bytes": 10225
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/20_s3_object_storage/src/main.rs",
+          "kind": "rust",
+          "lines": 1363,
+          "bytes": 48660
+        }
+      ],
+      "totalLines": 1526
+    },
+    {
+      "id": "21_rate_limiting_redis",
+      "lessonNumber": 21,
+      "title": "Rate Limiting Redis",
+      "packageName": "rate_limiting_redis",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/21_rate_limiting_redis",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/21_rate_limiting_redis",
+      "readmeSummary": "Lesson 20 gave the backend a bucket for blobs. This lesson gives it a bouncer: every request gets counted against three budgets — the IP it came from, the User-Agent it claims, the user it is — and the first exhausted one answers **429 Too Many Requests** with a `Retry-After` and the `X-RateLimit-*` headers. The counti",
+      "dependencies": [
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "redis",
+          "req": "^1",
+          "features": [
+            "tokio-comp",
+            "connection-manager"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "rate_limiting_redis",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/21_rate_limiting_redis/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/21_rate_limiting_redis/Cargo.toml",
+          "kind": "manifest",
+          "lines": 11,
+          "bytes": 343
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/21_rate_limiting_redis/README.md",
+          "kind": "readme",
+          "lines": 171,
+          "bytes": 11745
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/21_rate_limiting_redis/src/main.rs",
+          "kind": "rust",
+          "lines": 1073,
+          "bytes": 40804
+        }
+      ],
+      "totalLines": 1255
+    },
+    {
+      "id": "22_jwt_auth",
+      "lessonNumber": 22,
+      "title": "JWT Auth",
+      "packageName": "jwt_auth",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/22_jwt_auth",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/22_jwt_auth",
+      "readmeSummary": "Lesson 18's capstone PRETENDED at auth with a toy header check, and Lesson 21's rate limiter carried a `bearer_user()` toy map with an honest comment: \"a REAL system verifies a signature here\". This lesson is that real system: passwords hashed with argon2id, a SHORT-LIVED stateless access JWT beside a LONG-LIVED revoca",
+      "dependencies": [
+        {
+          "name": "argon2",
+          "req": "^0.5",
+          "features": [
+            "std"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "jsonwebtoken",
+          "req": "^12",
+          "features": [
+            "rust_crypto"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "redis",
+          "req": "^1",
+          "features": [
+            "tokio-comp",
+            "connection-manager"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde_json",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "sha2",
+          "req": "^0.10",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "sqlx",
+          "req": "^0.9",
+          "features": [
+            "runtime-tokio",
+            "postgres",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "jwt_auth",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/22_jwt_auth/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/22_jwt_auth/Cargo.toml",
+          "kind": "manifest",
+          "lines": 17,
+          "bytes": 554
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/22_jwt_auth/README.md",
+          "kind": "readme",
+          "lines": 217,
+          "bytes": 15215
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/22_jwt_auth/src/main.rs",
+          "kind": "rust",
+          "lines": 1680,
+          "bytes": 64184
+        }
+      ],
+      "totalLines": 1914
+    },
+    {
+      "id": "23_openapi_swagger",
+      "lessonNumber": 23,
+      "title": "OpenAPI Swagger",
+      "packageName": "openapi_swagger",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/23_openapi_swagger",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/23_openapi_swagger",
+      "readmeSummary": "Lessons 18–22 shipped five real APIs — routing, Postgres CRUD, S3 storage, rate limiting, JWT auth — and every one of them had the same weak spot: the contract lived in README tables, curl snippets, and head-math. This lesson makes the contract CODE. utoipa 6 derives the OpenAPI 3.1 document from the types the handlers",
+      "dependencies": [
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde_json",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "utoipa",
+          "req": "^6",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "utoipa-swagger-ui",
+          "req": "^10",
+          "features": [
+            "axum",
+            "vendored"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "openapi_swagger",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/23_openapi_swagger/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/23_openapi_swagger/Cargo.toml",
+          "kind": "manifest",
+          "lines": 14,
+          "bytes": 367
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/23_openapi_swagger/README.md",
+          "kind": "readme",
+          "lines": 196,
+          "bytes": 12844
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/23_openapi_swagger/src/main.rs",
+          "kind": "rust",
+          "lines": 979,
+          "bytes": 42200
+        }
+      ],
+      "totalLines": 1189
+    },
+    {
+      "id": "24_rbac",
+      "lessonNumber": 24,
+      "title": "RBAC",
+      "packageName": "rbac",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/24_rbac",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/24_rbac",
+      "readmeSummary": "Lessons 18–23 shipped six real APIs — routing, Postgres CRUD, S3 storage, rate limiting, JWT auth, OpenAPI docs — and every gate in them was the same shape: a hardcoded check. Lesson 22's `require_admin` compared a role COLUMN (`CHECK IN ('user','admin')`) against a string; a new role meant a migration. This lesson fli",
+      "dependencies": [
+        {
+          "name": "argon2",
+          "req": "^0.5",
+          "features": [
+            "std"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde_json",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "rbac",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/24_rbac/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/24_rbac/Cargo.toml",
+          "kind": "manifest",
+          "lines": 12,
+          "bytes": 319
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/24_rbac/README.md",
+          "kind": "readme",
+          "lines": 183,
+          "bytes": 12108
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/24_rbac/src/main.rs",
+          "kind": "rust",
+          "lines": 1378,
+          "bytes": 60990
+        }
+      ],
+      "totalLines": 1573
+    },
+    {
+      "id": "25_multi_tenancy",
+      "lessonNumber": 25,
+      "title": "Multi Tenancy",
+      "packageName": "multi_tenancy",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/25_multi_tenancy",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/25_multi_tenancy",
+      "readmeSummary": "Lessons 22–24 shipped ONE world: login, articles, roles as data, all inside a single tenant. This lesson adds the dimension every SaaS eventually needs — the tenant column. One binary serves acme and globex at the same time, and the fence between them is made of fail-closed checks: identity is `(tenant, username)`, not",
+      "dependencies": [
+        {
+          "name": "argon2",
+          "req": "^0.5",
+          "features": [
+            "std"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde_json",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "multi_tenancy",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/25_multi_tenancy/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/25_multi_tenancy/Cargo.toml",
+          "kind": "manifest",
+          "lines": 12,
+          "bytes": 328
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/25_multi_tenancy/README.md",
+          "kind": "readme",
+          "lines": 212,
+          "bytes": 14201
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/25_multi_tenancy/src/main.rs",
+          "kind": "rust",
+          "lines": 1977,
+          "bytes": 77534
+        }
+      ],
+      "totalLines": 2201
+    },
+    {
+      "id": "26_cargo_workspace_core",
+      "lessonNumber": 26,
+      "title": "Cargo Workspace Core",
+      "packageName": "cargo_workspace_core",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/26_cargo_workspace_core",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/26_cargo_workspace_core",
+      "readmeSummary": "",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "cargo_workspace_core",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/26_cargo_workspace_core/src/lib.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/26_cargo_workspace_core/Cargo.toml",
+          "kind": "manifest",
+          "lines": 10,
+          "bytes": 214
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/26_cargo_workspace_core/src/lib.rs",
+          "kind": "rust",
+          "lines": 43,
+          "bytes": 1226
+        }
+      ],
+      "totalLines": 53
+    },
+    {
+      "id": "26_cargo_and_project_management",
+      "lessonNumber": 26,
+      "title": "Cargo And Project Management",
+      "packageName": "cargo_and_project_management",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/26_cargo_and_project_management",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/26_cargo_and_project_management",
+      "readmeSummary": "Multi-crate workspaces, `Cargo.toml` vs `Cargo.lock`, semantic versioning, optional Cargo features, dev/release build profiles, and `cfg(...)` conditional compilation. *(Builds on single-crate `mod` / `pub use` covered in Lesson 11.)*",
+      "dependencies": [
+        {
+          "name": "cargo_workspace_core",
+          "req": "*",
+          "features": [],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "cargo_and_project_management",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/26_cargo_and_project_management/src/lib.rs"
+        },
+        {
+          "name": "cargo_and_project_management",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/26_cargo_and_project_management/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/26_cargo_and_project_management/Cargo.toml",
+          "kind": "manifest",
+          "lines": 14,
+          "bytes": 397
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/26_cargo_and_project_management/README.md",
+          "kind": "readme",
+          "lines": 44,
+          "bytes": 3280
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/26_cargo_and_project_management/src/lib.rs",
+          "kind": "rust",
+          "lines": 60,
+          "bytes": 1352
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/26_cargo_and_project_management/src/main.rs",
+          "kind": "rust",
+          "lines": 18,
+          "bytes": 651
+        }
+      ],
+      "totalLines": 136
+    },
+    {
+      "id": "27_strings_and_slices",
+      "lessonNumber": 27,
+      "title": "Strings And Slices",
+      "packageName": "strings_and_slices",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/27_strings_and_slices",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/27_strings_and_slices",
+      "readmeSummary": "Deep dive into heap allocation (`ptr`/`len`/`capacity`), UTF-8 char-boundary slicing, `&[T]` slice combinators, `Cow<'_, str>`, `std::fmt::Write`, and zero-allocation formatting. *(Builds on scalar/string basics in Lessons 02 & 05.)*",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "strings_and_slices",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/27_strings_and_slices/src/lib.rs"
+        },
+        {
+          "name": "strings_and_slices",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/27_strings_and_slices/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/27_strings_and_slices/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 199
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/27_strings_and_slices/README.md",
+          "kind": "readme",
+          "lines": 28,
+          "bytes": 1795
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/27_strings_and_slices/src/lib.rs",
+          "kind": "rust",
+          "lines": 95,
+          "bytes": 3169
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/27_strings_and_slices/src/main.rs",
+          "kind": "rust",
+          "lines": 17,
+          "bytes": 894
+        }
+      ],
+      "totalLines": 146
+    },
+    {
+      "id": "28_advanced_pattern_matching",
+      "lessonNumber": 28,
+      "title": "Advanced Pattern Matching",
+      "packageName": "advanced_pattern_matching",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/28_advanced_pattern_matching",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/28_advanced_pattern_matching",
+      "readmeSummary": "Covers `let...else`, `matches!`, slice patterns (`[head, tail @ ..]`), refutable vs irrefutable patterns, nested destructuring, match ergonomics, and `#[non_exhaustive]`. *(Builds on basic `match`, `if let`, and `while let` in Lessons 04 & 07.)*",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "advanced_pattern_matching",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/28_advanced_pattern_matching/src/lib.rs"
+        },
+        {
+          "name": "advanced_pattern_matching",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/28_advanced_pattern_matching/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/28_advanced_pattern_matching/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 188
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/28_advanced_pattern_matching/README.md",
+          "kind": "readme",
+          "lines": 21,
+          "bytes": 1315
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/28_advanced_pattern_matching/src/lib.rs",
+          "kind": "rust",
+          "lines": 112,
+          "bytes": 3880
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/28_advanced_pattern_matching/src/main.rs",
+          "kind": "rust",
+          "lines": 12,
+          "bytes": 464
+        }
+      ],
+      "totalLines": 151
+    },
+    {
+      "id": "29_advanced_traits",
+      "lessonNumber": 29,
+      "title": "Advanced Traits",
+      "packageName": "advanced_traits",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/29_advanced_traits",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/29_advanced_traits",
+      "readmeSummary": "Associated types, supertraits, blanket implementations, orphan rule newtypes, `TryFrom`/`TryInto`, `AsRef`/`Borrow`/`ToOwned`, dynamic dispatch (`dyn Trait`), and higher-ranked trait bounds (`for<'a>`). *(Builds on Lesson 10.)*",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "advanced_traits",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/29_advanced_traits/src/lib.rs"
+        },
+        {
+          "name": "advanced_traits",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/29_advanced_traits/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/29_advanced_traits/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 186
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/29_advanced_traits/README.md",
+          "kind": "readme",
+          "lines": 22,
+          "bytes": 1306
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/29_advanced_traits/src/lib.rs",
+          "kind": "rust",
+          "lines": 171,
+          "bytes": 4535
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/29_advanced_traits/src/main.rs",
+          "kind": "rust",
+          "lines": 22,
+          "bytes": 858
+        }
+      ],
+      "totalLines": 221
+    },
+    {
+      "id": "30_advanced_memory_management",
+      "lessonNumber": 30,
+      "title": "Advanced Memory Management",
+      "packageName": "advanced_memory_management",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/30_advanced_memory_management",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/30_advanced_memory_management",
+      "readmeSummary": "Covers stack vs heap layout, deterministic LIFO drop order, `Deref` & `DerefMut`, `Cell<T>` vs `RefCell<T>`, `Cow<T>`, `Weak<T>` cycle breaking, and a thread-safe `RwLock` `SharedCache`. *(Builds on Lesson 14.)*",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "advanced_memory_management",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/30_advanced_memory_management/src/lib.rs"
+        },
+        {
+          "name": "advanced_memory_management",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/30_advanced_memory_management/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/30_advanced_memory_management/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 194
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/30_advanced_memory_management/README.md",
+          "kind": "readme",
+          "lines": 21,
+          "bytes": 1172
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/30_advanced_memory_management/src/lib.rs",
+          "kind": "rust",
+          "lines": 155,
+          "bytes": 4246
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/30_advanced_memory_management/src/main.rs",
+          "kind": "rust",
+          "lines": 28,
+          "bytes": 953
+        }
+      ],
+      "totalLines": 210
+    },
+    {
+      "id": "31_advanced_lifetimes",
+      "lessonNumber": 31,
+      "title": "Advanced Lifetimes",
+      "packageName": "advanced_lifetimes",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/31_advanced_lifetimes",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/31_advanced_lifetimes",
+      "readmeSummary": "Covers multiple lifetime parameters (`'src`, `'cfg`), outlives bounds (`'long: 'short`), generic bounds (`T: 'a`), variance, higher-ranked trait bounds (`for<'a>`), and async lifetime constraints. *(Builds on Lesson 13.)*",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "advanced_lifetimes",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/31_advanced_lifetimes/src/lib.rs"
+        },
+        {
+          "name": "advanced_lifetimes",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/31_advanced_lifetimes/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/31_advanced_lifetimes/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 206
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/31_advanced_lifetimes/README.md",
+          "kind": "readme",
+          "lines": 21,
+          "bytes": 1293
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/31_advanced_lifetimes/src/lib.rs",
+          "kind": "rust",
+          "lines": 110,
+          "bytes": 3520
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/31_advanced_lifetimes/src/main.rs",
+          "kind": "rust",
+          "lines": 19,
+          "bytes": 648
+        }
+      ],
+      "totalLines": 156
+    },
+    {
+      "id": "32_advanced_concurrency",
+      "lessonNumber": 32,
+      "title": "Advanced Concurrency",
+      "packageName": "advanced_concurrency",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/32_advanced_concurrency",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/32_advanced_concurrency",
+      "readmeSummary": "Covers `Send` and `Sync` auto-traits, `std::sync::atomic` types & memory ordering (`Relaxed`, `Acquire`, `Release`, `SeqCst`), deadlock prevention via consistent lock ordering, and a bounded `ThreadPool` with graceful `Drop`. *(Builds on Lesson 15.)*",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "advanced_concurrency",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/32_advanced_concurrency/src/lib.rs"
+        },
+        {
+          "name": "advanced_concurrency",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/32_advanced_concurrency/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/32_advanced_concurrency/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 193
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/32_advanced_concurrency/README.md",
+          "kind": "readme",
+          "lines": 21,
+          "bytes": 1187
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/32_advanced_concurrency/src/lib.rs",
+          "kind": "rust",
+          "lines": 170,
+          "bytes": 5378
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/32_advanced_concurrency/src/main.rs",
+          "kind": "rust",
+          "lines": 19,
+          "bytes": 575
+        }
+      ],
+      "totalLines": 216
+    },
+    {
+      "id": "33_macros_derive",
+      "lessonNumber": 33,
+      "title": "Macros Derive",
+      "packageName": "macros_derive",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/33_macros_derive",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/33_macros_derive",
+      "readmeSummary": "",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "macros_derive",
+          "kind": [
+            "proc-macro"
+          ],
+          "srcPath": "lessons/33_macros_derive/src/lib.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/33_macros_derive/Cargo.toml",
+          "kind": "manifest",
+          "lines": 9,
+          "bytes": 186
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/33_macros_derive/src/lib.rs",
+          "kind": "rust",
+          "lines": 45,
+          "bytes": 1591
+        }
+      ],
+      "totalLines": 54
+    },
+    {
+      "id": "33_macros",
+      "lessonNumber": 33,
+      "title": "Macros",
+      "packageName": "macros",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/33_macros",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/33_macros",
+      "readmeSummary": "Covers declarative macros (`macro_rules!`, repetition `$(...)*`, fragment specifiers `expr`/`ident`/`ty`, macro hygiene) and procedural macros (`#[proc_macro_derive]`, `#[proc_macro_attribute]`, `#[proc_macro]`).",
+      "dependencies": [
+        {
+          "name": "macros_derive",
+          "req": "*",
+          "features": [],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "macros",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/33_macros/src/lib.rs"
+        },
+        {
+          "name": "macros",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/33_macros/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/33_macros/Cargo.toml",
+          "kind": "manifest",
+          "lines": 9,
+          "bytes": 234
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/33_macros/README.md",
+          "kind": "readme",
+          "lines": 20,
+          "bytes": 1142
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/33_macros/src/lib.rs",
+          "kind": "rust",
+          "lines": 80,
+          "bytes": 2047
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/33_macros/src/main.rs",
+          "kind": "rust",
+          "lines": 15,
+          "bytes": 470
+        }
+      ],
+      "totalLines": 124
+    },
+    {
+      "id": "34_unsafe_rust",
+      "lessonNumber": 34,
+      "title": "Unsafe Rust",
+      "packageName": "unsafe_rust",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/34_unsafe_rust",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/34_unsafe_rust",
+      "readmeSummary": "Explains what `unsafe` actually enables (the 5 superpowers), raw pointers (`*const T`, `*mut T`), Edition 2024 `unsafe` requirements, `unsafe trait`, FFI basics, undefined behavior, and encapsulating `unsafe` inside safe abstractions with `// SAFETY:` proofs.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "unsafe_rust",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/34_unsafe_rust/src/lib.rs"
+        },
+        {
+          "name": "unsafe_rust",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/34_unsafe_rust/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/34_unsafe_rust/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 181
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/34_unsafe_rust/README.md",
+          "kind": "readme",
+          "lines": 29,
+          "bytes": 1459
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/34_unsafe_rust/src/lib.rs",
+          "kind": "rust",
+          "lines": 160,
+          "bytes": 5092
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/34_unsafe_rust/src/main.rs",
+          "kind": "rust",
+          "lines": 23,
+          "bytes": 748
+        }
+      ],
+      "totalLines": 218
+    },
+    {
+      "id": "35_std_deep_dive",
+      "lessonNumber": 35,
+      "title": "Std Deep Dive",
+      "packageName": "std_deep_dive",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/35_std_deep_dive",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/35_std_deep_dive",
+      "readmeSummary": "Practical tour of `std::path`, `std::fs`, `std::io::{BufReader, BufRead}`, `std::time::{Instant, Duration}`, `std::sync::OnceLock`, `std::process::Command`, and `std::env`.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "std_deep_dive",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/35_std_deep_dive/src/lib.rs"
+        },
+        {
+          "name": "std_deep_dive",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/35_std_deep_dive/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/35_std_deep_dive/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 174
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/35_std_deep_dive/README.md",
+          "kind": "readme",
+          "lines": 20,
+          "bytes": 1018
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/35_std_deep_dive/src/lib.rs",
+          "kind": "rust",
+          "lines": 93,
+          "bytes": 2855
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/35_std_deep_dive/src/main.rs",
+          "kind": "rust",
+          "lines": 29,
+          "bytes": 1023
+        }
+      ],
+      "totalLines": 148
+    },
+    {
+      "id": "36_testing_fundamentals",
+      "lessonNumber": 36,
+      "title": "Testing Fundamentals",
+      "packageName": "testing_fundamentals",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/36_testing_fundamentals",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/36_testing_fundamentals",
+      "readmeSummary": "Unit tests (`#[cfg(test)]`), external integration tests (`tests/*.rs`), testing private functions vs public APIs, custom assertions, `Result`-returning tests, `#[should_panic(expected = \"...\")]`, RAII setup/teardown fixtures, and selective test execution.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "testing_fundamentals",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/36_testing_fundamentals/src/lib.rs"
+        },
+        {
+          "name": "testing_fundamentals",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/36_testing_fundamentals/src/main.rs"
+        },
+        {
+          "name": "ledger_integration",
+          "kind": [
+            "test"
+          ],
+          "srcPath": "lessons/36_testing_fundamentals/tests/ledger_integration.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/36_testing_fundamentals/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 192
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/36_testing_fundamentals/README.md",
+          "kind": "readme",
+          "lines": 32,
+          "bytes": 2030
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/36_testing_fundamentals/src/lib.rs",
+          "kind": "rust",
+          "lines": 150,
+          "bytes": 4440
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/36_testing_fundamentals/src/main.rs",
+          "kind": "rust",
+          "lines": 12,
+          "bytes": 477
+        },
+        {
+          "relativePath": "tests/ledger_integration.rs",
+          "repoPath": "lessons/36_testing_fundamentals/tests/ledger_integration.rs",
+          "kind": "rust",
+          "lines": 26,
+          "bytes": 738
+        }
+      ],
+      "totalLines": 226
+    },
+    {
+      "id": "37_advanced_testing",
+      "lessonNumber": 37,
+      "title": "Advanced Testing",
+      "packageName": "advanced_testing",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/37_advanced_testing",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/37_advanced_testing",
+      "readmeSummary": "Covers documentation tests (`cargo test --doc`), macro-parameterized tests, property-based invariant checks, snapshot testing, trait-backed test doubles/spies (`OrderRepository`), and `#[tokio::test]` Axum API integration testing via `tower::ServiceExt::oneshot`.",
+      "dependencies": [
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde_json",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "tower",
+          "req": "^0.5",
+          "features": [
+            "util"
+          ],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "advanced_testing",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/37_advanced_testing/src/lib.rs"
+        },
+        {
+          "name": "advanced_testing",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/37_advanced_testing/src/main.rs"
+        },
+        {
+          "name": "api_integration",
+          "kind": [
+            "test"
+          ],
+          "srcPath": "lessons/37_advanced_testing/tests/api_integration.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/37_advanced_testing/Cargo.toml",
+          "kind": "manifest",
+          "lines": 13,
+          "bytes": 416
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/37_advanced_testing/README.md",
+          "kind": "readme",
+          "lines": 20,
+          "bytes": 1307
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/37_advanced_testing/src/lib.rs",
+          "kind": "rust",
+          "lines": 181,
+          "bytes": 5932
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/37_advanced_testing/src/main.rs",
+          "kind": "rust",
+          "lines": 13,
+          "bytes": 481
+        },
+        {
+          "relativePath": "tests/api_integration.rs",
+          "repoPath": "lessons/37_advanced_testing/tests/api_integration.rs",
+          "kind": "rust",
+          "lines": 36,
+          "bytes": 1342
+        }
+      ],
+      "totalLines": 263
+    },
+    {
+      "id": "38_code_quality_and_tooling",
+      "lessonNumber": 38,
+      "title": "Code Quality And Tooling",
+      "packageName": "code_quality_and_tooling",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/38_code_quality_and_tooling",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/38_code_quality_and_tooling",
+      "readmeSummary": "Standardizes formatting (`rustfmt`), linting (`clippy`), documentation (`rustdoc`), dependency auditing (`cargo audit`, `cargo deny`, `cargo tree`), and feature/platform matrix checks.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "code_quality_and_tooling",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/38_code_quality_and_tooling/src/lib.rs"
+        },
+        {
+          "name": "code_quality_and_tooling",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/38_code_quality_and_tooling/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/38_code_quality_and_tooling/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 189
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/38_code_quality_and_tooling/README.md",
+          "kind": "readme",
+          "lines": 37,
+          "bytes": 1545
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/38_code_quality_and_tooling/src/lib.rs",
+          "kind": "rust",
+          "lines": 69,
+          "bytes": 2033
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/38_code_quality_and_tooling/src/main.rs",
+          "kind": "rust",
+          "lines": 12,
+          "bytes": 550
+        }
+      ],
+      "totalLines": 124
+    },
+    {
+      "id": "39_error_handling_architecture",
+      "lessonNumber": 39,
+      "title": "Error Handling Architecture",
+      "packageName": "error_handling_architecture",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/39_error_handling_architecture",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/39_error_handling_architecture",
+      "readmeSummary": "Covers `thiserror` (`#[derive(Error)]`, `#[from]`, `#[source]`, `#[error(transparent)]`), domain errors vs application errors, `Error::source()` chain inspection, `ContextExt` (`anyhow`-style context wrapping), and preventing information leakage in HTTP 500 responses.",
+      "dependencies": [
+        {
+          "name": "axum",
+          "req": "^0.8",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "thiserror",
+          "req": "^2",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt",
+            "macros"
+          ],
+          "kind": "dev"
+        }
+      ],
+      "targets": [
+        {
+          "name": "error_handling_architecture",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/39_error_handling_architecture/src/lib.rs"
+        },
+        {
+          "name": "error_handling_architecture",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/39_error_handling_architecture/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/39_error_handling_architecture/Cargo.toml",
+          "kind": "manifest",
+          "lines": 14,
+          "bytes": 388
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/39_error_handling_architecture/README.md",
+          "kind": "readme",
+          "lines": 21,
+          "bytes": 1364
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/39_error_handling_architecture/src/lib.rs",
+          "kind": "rust",
+          "lines": 158,
+          "bytes": 5075
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/39_error_handling_architecture/src/main.rs",
+          "kind": "rust",
+          "lines": 19,
+          "bytes": 691
+        }
+      ],
+      "totalLines": 212
+    },
+    {
+      "id": "40_performance_and_benchmarking",
+      "lessonNumber": 40,
+      "title": "Performance And Benchmarking",
+      "packageName": "performance_and_benchmarking",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/40_performance_and_benchmarking",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/40_performance_and_benchmarking",
+      "readmeSummary": "Measuring before optimizing (`std::hint::black_box`, `Instant`, Criterion), eliminating hot-path allocations (`&str` slices vs `Vec<String>` + `.clone()`), pre-sizing collections (`with_capacity`), release-mode optimization (`--release`), and identifying CPU vs I/O bottlenecks.",
+      "dependencies": [],
+      "targets": [
+        {
+          "name": "performance_and_benchmarking",
+          "kind": [
+            "lib"
+          ],
+          "srcPath": "lessons/40_performance_and_benchmarking/src/lib.rs"
+        },
+        {
+          "name": "performance_and_benchmarking",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/40_performance_and_benchmarking/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/40_performance_and_benchmarking/Cargo.toml",
+          "kind": "manifest",
+          "lines": 6,
+          "bytes": 212
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/40_performance_and_benchmarking/README.md",
+          "kind": "readme",
+          "lines": 29,
+          "bytes": 1219
+        },
+        {
+          "relativePath": "src/lib.rs",
+          "repoPath": "lessons/40_performance_and_benchmarking/src/lib.rs",
+          "kind": "rust",
+          "lines": 84,
+          "bytes": 2647
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/40_performance_and_benchmarking/src/main.rs",
+          "kind": "rust",
+          "lines": 17,
+          "bytes": 759
+        }
+      ],
+      "totalLines": 136
+    }
+  ]
+}

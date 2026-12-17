@@ -78,6 +78,11 @@ impl Summary for Tweet {
     fn summarize(&self) -> String {
         format!("@{}: {}", self.username, self.content)
     }
+
+    // Overriding a default trait method:
+    fn preview(&self) -> String {
+        format!("@{} posted a short update...", self.username)
+    }
 }
 
 /// TRAITS AS BOUNDS — `T: Summary` reads "for any type T that implements
@@ -123,6 +128,18 @@ fn largest<T: PartialOrd>(list: &[T]) -> &T {
         }
     }
     biggest
+}
+
+/// Safe alternative returning `Option<&T>` so empty slices never panic.
+fn largest_safe<T: PartialOrd>(list: &[T]) -> Option<&T> {
+    let (first, rest) = list.split_first()?;
+    let mut biggest = first;
+    for item in rest {
+        if item > biggest {
+            biggest = item;
+        }
+    }
+    Some(biggest)
 }
 
 /// `where` clause — the same bounds, written below the signature. More
@@ -327,4 +344,25 @@ fn real_world_shapes() {
     // into `shapes` — the collection doesn't care how many types it holds
 
     println!();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn largest_safe_handles_empty_and_non_empty() {
+        let empty: [i32; 0] = [];
+        assert_eq!(largest_safe(&empty), None);
+        assert_eq!(largest_safe(&[4, 99, 12]), Some(&99));
+    }
+
+    #[test]
+    fn default_method_override_works() {
+        let tweet = Tweet {
+            username: "rustacean".into(),
+            content: "traits".into(),
+        };
+        assert_eq!(tweet.preview(), "@rustacean posted a short update...");
+    }
 }

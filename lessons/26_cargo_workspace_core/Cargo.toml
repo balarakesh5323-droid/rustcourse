@@ -1,0 +1,9 @@
+[package]
+name = "cargo_workspace_core"
+version = "0.1.0"
+edition = "2024"
+description = "Shared local workspace library crate consumed by Lesson 26 via path dependency."
+
+[features]
+default = []
+strict-slugs = []

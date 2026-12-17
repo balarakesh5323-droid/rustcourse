@@ -1,0 +1,12 @@
+[package]
+name = "advanced_testing"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 37: Doctests, parameterized tests, property checks, snapshots, trait mocks, and tokio::test Axum API testing."
+
+[dependencies]
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+tower = { version = "0.5", features = ["util"] }

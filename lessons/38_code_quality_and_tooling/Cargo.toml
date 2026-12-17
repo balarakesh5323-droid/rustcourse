@@ -1,0 +1,5 @@
+[package]
+name = "code_quality_and_tooling"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 38: Clippy, rustfmt, rustdoc, cargo audit/deny, and workspace quality-check pipelines."

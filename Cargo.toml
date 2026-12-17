@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = [
+    "lessons/01_variables_and_mutability",
+    "lessons/02_data_types",
+    "lessons/03_functions",
+    "lessons/04_control_flow",
+    "lessons/05_ownership",
+    "lessons/06_structs",
+    "lessons/07_enums_and_pattern_matching",
+    "lessons/08_option_and_result",
+    "lessons/09_collections",
+    "lessons/10_traits_and_generics",
+    "lessons/11_modules_and_crates",
+    "lessons/12_iterators_and_closures",
+    "lessons/13_lifetimes",
+    "lessons/14_smart_pointers",
+    "lessons/15_async_and_concurrency",
+    "lessons/16_your_first_axum_server",
+    "lessons/17_serde_and_serde_json",
+    "lessons/18_routing_and_handlers",
+    "lessons/19_axum_postgres_and_crud",
+    "lessons/20_s3_object_storage",
+    "lessons/21_rate_limiting_redis",
+]

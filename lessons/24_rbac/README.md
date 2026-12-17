@@ -172,12 +172,12 @@ demands.)
 ## What's next
 
 Authorization is data now — reshape it at runtime and the next
-request obeys. The horizon Lesson 22's README pointed at is where
-identity comes FROM: OAuth 2.0 and social login ("Sign in with
-Google/GitHub"). Your server becomes an OAuth CLIENT: the identity
-provider verifies the human, hands you a scoped token, and you map
-that verified identity onto the users and roles this lesson made
-dynamic — one less password to store, and the same gates deciding
-what the verified identity may do. With Lesson 23's discipline and
-this lesson's model, the new flows land documented AND authorized the
-moment they land.
+request obeys. One dimension is still missing, though: there is only
+ONE world. Lesson 25 adds the tenant column every SaaS eventually
+needs — identity becomes `(tenant, username)`, sessions bind to a
+tenant at issue, and `/platform/*` runs a control plane beside the
+data plane. The authorization subject this lesson made dynamic is
+exactly what Lesson 25 scopes per tenant. Beyond that waits the
+horizon Lesson 22's README pointed at: OAuth 2.0 and social login —
+where the verified identity comes FROM, ready to map onto whatever
+world it belongs to.

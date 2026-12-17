@@ -25,4 +25,5 @@ members = [
     "lessons/22_jwt_auth",
     "lessons/23_openapi_swagger",
     "lessons/24_rbac",
+    "lessons/25_multi_tenancy",
 ]

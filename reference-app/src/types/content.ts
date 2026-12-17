@@ -241,6 +241,7 @@ export interface UserPreferences {
   theme: 'dark' | 'light';
   compactDensity: boolean;
   showLineNumbers: boolean;
+  enableTts: boolean;
 }
 
 export interface PkmState {

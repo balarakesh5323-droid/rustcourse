@@ -1,5 +1,7 @@
 services:
   qwen-tts:
+    profiles:
+      - tts
     build:
       context: ..
       dockerfile: tts-service/Dockerfile
@@ -31,8 +33,6 @@ services:
     container_name: rustvault
     ports:
       - "4173:80"
-    depends_on:
-      - qwen-tts
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]

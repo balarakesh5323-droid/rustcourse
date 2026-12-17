@@ -15,6 +15,7 @@ export const DEFAULT_PKM_STATE: PkmState = {
     theme: 'dark',
     compactDensity: false,
     showLineNumbers: true,
+    enableTts: true,
   },
 };
 
@@ -45,6 +46,7 @@ export function loadPkmState(): PkmState {
         theme: parsed.preferences?.theme === 'light' ? 'light' : 'dark',
         compactDensity: Boolean(parsed.preferences?.compactDensity),
         showLineNumbers: parsed.preferences?.showLineNumbers ?? true,
+        enableTts: parsed.preferences?.enableTts ?? true,
       },
     };
   } catch {

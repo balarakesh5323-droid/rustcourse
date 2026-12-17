@@ -297,8 +297,8 @@ export function TopicPage() {
           </section>
         ) : null}
 
-        {/* Qwen 0.6B TTS Topic Explainer */}
-        <TopicNarrator topic={topic} />
+        {/* Optional Qwen 0.6B / Browser TTS Topic Explainer */}
+        {pkm.preferences.enableTts ? <TopicNarrator topic={topic} /> : null}
 
         {/* Article Markdown Content */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 dark:border-slate-800 dark:bg-[#0f1523]">

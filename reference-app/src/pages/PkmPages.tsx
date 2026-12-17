@@ -535,6 +535,34 @@ export function SettingsPage() {
             ))}
           </div>
         </div>
+
+        <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+          <div>
+            <div className="font-medium text-slate-800 dark:text-slate-200">Topic Audio Narration (Optional TTS)</div>
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              Show Qwen 0.6B / Browser Speech player on topic pages. Start Docker with <code className="font-mono">--profile tts</code> for local Qwen 0.6B neural voice.
+            </div>
+          </div>
+          <div className="flex gap-2">
+            {([
+              { value: true, label: 'Enabled' },
+              { value: false, label: 'Hidden' },
+            ] as const).map((opt) => (
+              <button
+                key={opt.label}
+                type="button"
+                onClick={() => updatePreferences({ enableTts: opt.value })}
+                className={`rounded-lg border px-3 py-1.5 ${
+                  pkm.preferences.enableTts === opt.value
+                    ? 'border-orange-500 bg-orange-500/15 font-semibold text-orange-600 dark:text-orange-300'
+                    : 'border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0f1523]">

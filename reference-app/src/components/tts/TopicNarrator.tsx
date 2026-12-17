@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AudioLines,
+  ChevronDown,
+  ChevronUp,
   Download,
+  EyeOff,
   Loader2,
   Play,
   RefreshCw,
@@ -13,6 +16,7 @@ import {
 import type { TopicEntry } from '@/types/content';
 import { buildTopicNarrationOptions } from '@/lib/ttsScript';
 import { Badge } from '@/components/ui/Badge';
+import { useVault } from '@/context/VaultContext';
 
 interface TtsHealthResponse {
   status: string;
@@ -66,8 +70,10 @@ const STYLE_PRESETS = [
 const FALLBACK_SPEAKERS = ['Ryan', 'Vivian', 'Serena', 'Aiden', 'Dylan', 'Eric'];
 
 export function TopicNarrator({ topic }: { topic: TopicEntry }) {
+  const { updatePreferences } = useVault();
   const options = useMemo(() => buildTopicNarrationOptions(topic), [topic]);
 
+  const [isExpanded, setIsExpanded] = useState(false);
   const [selectedOptionId, setSelectedOptionId] = useState<string>('summary');
   const [customScript, setCustomScript] = useState<string>('');
   const [showScriptEditor, setShowScriptEditor] = useState(false);
@@ -347,7 +353,7 @@ export function TopicNarrator({ topic }: { topic: TopicEntry }) {
   const statusBadge = !healthChecked ? (
     <Badge variant="neutral">Checking Qwen 0.6B...</Badge>
   ) : !health ? (
-    <Badge variant="advanced">Qwen Sidecar Offline</Badge>
+    <Badge variant="neutral">Qwen Optional (Sidecar Off)</Badge>
   ) : health.loadError ? (
     <Badge variant="advanced">Model Load Error</Badge>
   ) : health.loading ? (
@@ -360,24 +366,26 @@ export function TopicNarrator({ topic }: { topic: TopicEntry }) {
 
   return (
     <section
-      aria-label="Explain topic with Qwen 0.6B TTS"
-      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-800 dark:bg-slate-900/60"
+      aria-label="Optional audio explanation"
+      className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/60"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/15 text-orange-500">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/15 text-orange-500">
             <AudioLines className="h-4 w-4" />
           </span>
           <div>
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Explain Topic via Qwen 0.6B TTS
+            <h2 className="text-xs font-semibold text-slate-900 dark:text-white sm:text-sm">
+              Audio Narration (Optional)
             </h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Local neural voice narration (`Qwen3-TTS-12Hz-0.6B-CustomVoice`) for summaries or individual sections
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              {health
+                ? 'Local Qwen3-TTS 0.6B neural voice or built-in Browser Speech'
+                : 'Built-in Browser Speech ready (run Docker --profile tts for Qwen 0.6B)'}
             </p>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {statusBadge}
           {health && !health.modelLoaded && !health.loading ? (
             <button
@@ -398,8 +406,37 @@ export function TopicNarrator({ topic }: { topic: TopicEntry }) {
           >
             <RefreshCw className="h-3.5 w-3.5" />
           </button>
+          <button
+            type="button"
+            onClick={() => setIsExpanded((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:border-orange-500/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          >
+            {isExpanded ? (
+              <>
+                <ChevronUp className="h-3.5 w-3.5" />
+                Collapse
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-3.5 w-3.5" />
+                Open Narrator
+              </>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => updatePreferences({ enableTts: false })}
+            title="Hide audio narration (re-enable anytime in Settings)"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-500 hover:border-slate-300 hover:text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+          >
+            <EyeOff className="h-3 w-3" />
+            Hide
+          </button>
         </div>
       </div>
+
+      {isExpanded ? (
+        <div className="space-y-3 border-t border-slate-200/80 pt-3 dark:border-slate-800">
 
       <div className="grid gap-2.5 sm:grid-cols-12">
         <label className="flex flex-col gap-1 sm:col-span-5">
@@ -504,39 +541,45 @@ export function TopicNarrator({ topic }: { topic: TopicEntry }) {
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => void handleGenerateQwenTts()}
-          disabled={isGenerating || !customScript.trim()}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isGenerating ? (
-            <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Synthesizing via Qwen 0.6B ({synthElapsedSec}s)...
-            </>
-          ) : (
-            <>
-              <Play className="h-3.5 w-3.5" />
-              Explain with Qwen 0.6B
-            </>
-          )}
-        </button>
+        {health ? (
+          <button
+            type="button"
+            onClick={() => void handleGenerateQwenTts()}
+            disabled={isGenerating || !customScript.trim()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isGenerating ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                Synthesizing via Qwen 0.6B ({synthElapsedSec}s)...
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5" />
+                Explain with Qwen 0.6B
+              </>
+            )}
+          </button>
+        ) : null}
 
         <button
           type="button"
           onClick={handleToggleBrowserSpeech}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-orange-500/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium ${
+            health
+              ? 'border border-slate-200 bg-white text-slate-700 hover:border-orange-500/50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200'
+              : 'bg-orange-500 font-semibold text-white hover:bg-orange-600'
+          }`}
         >
           {isBrowserSpeaking ? (
             <>
-              <Square className="h-3.5 w-3.5 text-orange-500" />
+              <Square className="h-3.5 w-3.5" />
               Stop Browser Speech
             </>
           ) : (
             <>
-              <Volume2 className="h-3.5 w-3.5 text-slate-500" />
-              Browser Speech (Fallback)
+              <Volume2 className="h-3.5 w-3.5" />
+              {health ? 'Browser Speech (Fallback)' : 'Explain with Browser Speech'}
             </>
           )}
         </button>
@@ -606,6 +649,8 @@ export function TopicNarrator({ topic }: { topic: TopicEntry }) {
               WAV
             </a>
           </div>
+        </div>
+      ) : null}
         </div>
       ) : null}
     </section>

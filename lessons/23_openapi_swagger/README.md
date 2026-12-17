@@ -178,12 +178,19 @@ explore are the API you run.)
 ## What's next
 
 The contract is code now — change a type and the spec changes with
-it. The obvious next lesson is where identity comes FROM: OAuth 2.0
-and social login ("Sign in with Google/GitHub"), the thing Lesson
-22's README pointed at. Your server becomes an OAuth CLIENT: the
-identity provider verifies the human, hands you a scoped token, and
-you map that verified identity onto the `users` table Lesson 22
-built — same roles, same sessions, same gates, one less password to
-store. With this lesson's discipline, the new flows land documented
+it. What this API still lacks is a DOOR: every route is public, and
+the honest comment Lesson 18 carried ("a REAL system verifies a
+signature here") has no counterpart yet. Lesson 24 builds it —
+AUTHORIZATION: permissions as data (`article:read`), roles you
+reshape at runtime through an API, wildcards with pinned semantics,
+and the 401-vs-403 distinction. Lesson 23's articles API finally
+gets its lock.
+
+The horizon after that is where identity comes FROM: OAuth 2.0 and
+social login ("Sign in with Google/GitHub"), the thing Lesson 22's
+README pointed at. Your server becomes an OAuth CLIENT: the identity
+provider verifies the human, hands you a scoped token, and you map
+that verified identity onto the users and roles Lesson 24 made
+dynamic. With this lesson's discipline, the new flows land documented
 the moment they land: a security scheme in the registry, a lock icon
 in the explorer, and a tour that demands every status.

@@ -355,6 +355,7 @@ import {
   checkOpencodeHealth,
   createConfiguredClient,
   createOpencodeSession,
+  deleteOpencodeSession,
   fetchOpencodeSessions,
   fetchPendingQuestions,
   fetchSessionMessages,
@@ -749,6 +750,54 @@ test('fetchPendingQuestions caches 404 per baseUrl and skips subsequent GET /que
     const second = await fetchPendingQuestions({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-q-404');
     assert.deepEqual(second, []);
     assert.equal(questionCalls, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('deleteOpencodeSession calls DELETE /api/session/{id} and hides locally on 404/405', async () => {
+  const seen = [];
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const method = input instanceof Request ? input.method : (init?.method ?? 'GET');
+    seen.push(`${method} ${new URL(url).pathname}`);
+
+    if (method === 'DELETE' && url.endsWith('/api/session/sess-del-ok')) {
+      return new Response(null, { status: 204 });
+    }
+    if (method === 'DELETE' && url.endsWith('/api/session/sess-del-404')) {
+      return new Response('Not Found', { status: 404 });
+    }
+    if (method === 'GET' && (url.includes('/api/session?') || url.endsWith('/api/session'))) {
+      return new Response(
+        JSON.stringify({
+          data: [
+            { id: 'sess-keep', time: { created: 1000, updated: 1500 } },
+            { id: 'sess-del-404', time: { created: 2000, updated: 2500 } },
+          ],
+          cursor: {},
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response('Not Found', { status: 404 });
+  };
+
+  try {
+    const resOk = await deleteOpencodeSession({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-del-ok');
+    assert.deepEqual(resOk, { deletedOnServer: true, hiddenLocally: false });
+
+    const res404 = await deleteOpencodeSession({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-del-404');
+    assert.deepEqual(res404, { deletedOnServer: false, hiddenLocally: true });
+
+    const listAfter = await fetchOpencodeSessions({ baseUrl: 'http://127.0.0.1:4096' });
+    assert.deepEqual(
+      listAfter.map((s) => s.id),
+      ['sess-keep'],
+    );
+    assert.ok(seen.includes('DELETE /api/session/sess-del-ok'));
+    assert.ok(seen.includes('DELETE /api/session/sess-del-404'));
   } finally {
     globalThis.fetch = previousFetch;
   }

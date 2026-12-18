@@ -559,6 +559,72 @@ export async function createOpencodeSession(connection: OpencodeClientConnection
   return result.data.data.id;
 }
 
+const HIDDEN_SESSIONS_KEY = 'rustvault.opencode.hiddenSessions.v1';
+const hiddenSessionIds = new Set<string>();
+
+function loadHiddenSessionIds(): Set<string> {
+  try {
+    if (typeof localStorage === 'undefined') return hiddenSessionIds;
+    const raw = localStorage.getItem(HIDDEN_SESSIONS_KEY);
+    if (!raw) return hiddenSessionIds;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (typeof item === 'string') hiddenSessionIds.add(item);
+      }
+    }
+  } catch {
+    // Ignore storage errors cleanly
+  }
+  return hiddenSessionIds;
+}
+
+function addHiddenSessionId(sessionID: string): void {
+  hiddenSessionIds.add(sessionID);
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(HIDDEN_SESSIONS_KEY, JSON.stringify([...hiddenSessionIds]));
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
+
+export function clearHiddenSessionIds(): void {
+  hiddenSessionIds.clear();
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.removeItem(HIDDEN_SESSIONS_KEY);
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
+
+export async function deleteOpencodeSession(
+  connection: OpencodeClientConnection,
+  sessionID: string,
+): Promise<{ deletedOnServer: boolean; hiddenLocally: boolean }> {
+  const authHeader = buildBasicAuthHeader(connection.password ?? '');
+  const headers = new Headers();
+  if (authHeader) {
+    headers.set('Authorization', authHeader);
+  }
+
+  const response = await fetch(`${connection.baseUrl}/api/session/${encodeURIComponent(sessionID)}`, {
+    method: 'DELETE',
+    cache: 'no-store',
+    headers,
+  });
+
+  if (response.ok) {
+    return { deletedOnServer: true, hiddenLocally: false };
+  }
+  if (response.status === 404 || response.status === 405) {
+    addHiddenSessionId(sessionID);
+    return { deletedOnServer: false, hiddenLocally: true };
+  }
+  throw new Error(formatSdkError(new Error(`Failed to delete session (HTTP ${response.status}).`), response.status));
+}
+
 export async function fetchOpencodeSessions(
   connection: OpencodeClientConnection,
   limit = 20,
@@ -569,7 +635,9 @@ export async function fetchOpencodeSessions(
     throw new Error(formatSdkError(result.error, result.response?.status));
   }
 
+  const hidden = loadHiddenSessionIds();
   return [...result.data.data]
+    .filter((s) => !hidden.has(s.id))
     .sort((a, b) => (b.time?.updated ?? b.time?.created ?? 0) - (a.time?.updated ?? a.time?.created ?? 0))
     .map((s) => ({
       id: s.id,

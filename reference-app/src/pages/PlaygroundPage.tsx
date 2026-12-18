@@ -19,6 +19,7 @@ import {
   ShieldAlert,
   Sparkles,
   Square,
+  Trash2,
   Wrench,
 } from 'lucide-react';
 import { CodeBlock } from '@/components/code/CodeBlock';
@@ -319,6 +320,8 @@ export function PlaygroundPage() {
     checkConnection,
     refreshSessions,
     switchSession,
+    deleteSession,
+    restoreHiddenSessions,
     sendPrompt,
     cancelActivePrompt,
     newSession,
@@ -329,6 +332,8 @@ export function PlaygroundPage() {
 
   const [showConnectionSettings, setShowConnectionSettings] = useState(false);
   const [showSessionsDrawer, setShowSessionsDrawer] = useState(false);
+  const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
+  const [sessionActionError, setSessionActionError] = useState<string | null>(null);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const [busyPermissionId, setBusyPermissionId] = useState<string | null>(null);
   const [permissionError, setPermissionError] = useState<{ requestId: string; message: string } | null>(null);
@@ -399,6 +404,18 @@ export function PlaygroundPage() {
       });
     } finally {
       setBusyPermissionId(null);
+    }
+  };
+
+  const handleDeleteSession = async (targetSessionId: string) => {
+    setDeletingSessionId(targetSessionId);
+    setSessionActionError(null);
+    try {
+      await deleteSession(targetSessionId);
+    } catch (err) {
+      setSessionActionError(err instanceof Error ? err.message : 'Failed to delete session.');
+    } finally {
+      setDeletingSessionId(null);
     }
   };
 
@@ -499,26 +516,64 @@ export function PlaygroundPage() {
             <RotateCcw className="h-3.5 w-3.5" />
             New Session
           </button>
+
+          {sessionId ? (
+            <button
+              type="button"
+              onClick={() => void handleDeleteSession(sessionId)}
+              disabled={deletingSessionId === sessionId}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-white px-3 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-500/10 disabled:opacity-40 dark:bg-[#0f1523] dark:text-rose-300"
+            >
+              {deletingSessionId === sessionId ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Trash2 className="h-3.5 w-3.5" />
+              )}
+              Delete Session
+            </button>
+          ) : null}
         </div>
       </div>
 
       {/* Collapsible Past Sessions Switcher */}
       {showSessionsDrawer ? (
         <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-[#0f1523]">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="font-semibold text-slate-800 dark:text-slate-100">
               Recent OpenCode Sessions
             </div>
-            <button
-              type="button"
-              onClick={() => void refreshSessions()}
-              disabled={sessionsLoading}
-              className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:border-orange-500/50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"
-            >
-              <RefreshCw className={`h-3 w-3 ${sessionsLoading ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  newSession();
+                  setShowSessionsDrawer(false);
+                }}
+                className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:border-orange-500/50 dark:border-slate-700 dark:text-slate-300"
+              >
+                <RotateCcw className="h-3 w-3" />
+                New
+              </button>
+              <button
+                type="button"
+                onClick={() => void restoreHiddenSessions()}
+                className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:border-orange-500/50 dark:border-slate-700 dark:text-slate-300"
+              >
+                Show All
+              </button>
+              <button
+                type="button"
+                onClick={() => void refreshSessions()}
+                disabled={sessionsLoading}
+                className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:border-orange-500/50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"
+              >
+                <RefreshCw className={`h-3 w-3 ${sessionsLoading ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+            </div>
           </div>
+
+          {sessionActionError ? <p className="text-rose-500">{sessionActionError}</p> : null}
 
           {sessions.length === 0 ? (
             <p className="text-slate-500 dark:text-slate-400">
@@ -528,29 +583,43 @@ export function PlaygroundPage() {
             <div className="grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2">
               {sessions.map((sess) => {
                 const isActive = sess.id === sessionId;
+                const isDeleting = deletingSessionId === sess.id;
                 return (
-                  <button
+                  <div
                     key={sess.id}
-                    type="button"
-                    onClick={() => {
-                      void switchSession(sess.id);
-                      setShowSessionsDrawer(false);
-                    }}
-                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition ${
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 transition ${
                       isActive
                         ? 'border-orange-500 bg-orange-500/12 text-orange-700 dark:text-orange-200'
                         : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-orange-500/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
                     }`}
                   >
-                    <div className="min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void switchSession(sess.id);
+                        setShowSessionsDrawer(false);
+                      }}
+                      className="min-w-0 flex-1 text-left"
+                    >
                       <div className="truncate font-mono text-[11px] font-semibold">{sess.id}</div>
                       <div className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
                         Updated {new Date(sess.updatedAt).toLocaleString()}
                         {sess.modelLabel ? ` • ${sess.modelLabel}` : ''}
                       </div>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      {isActive ? <Badge variant="accent">Active</Badge> : null}
+                      <button
+                        type="button"
+                        disabled={isDeleting}
+                        onClick={() => void handleDeleteSession(sess.id)}
+                        aria-label={`Delete session ${sess.id}`}
+                        className="rounded p-1 text-slate-400 transition hover:bg-rose-500/10 hover:text-rose-500 disabled:opacity-50"
+                      >
+                        {isDeleting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                      </button>
                     </div>
-                    {isActive ? <Badge variant="accent">Active</Badge> : null}
-                  </button>
+                  </div>
                 );
               })}
             </div>

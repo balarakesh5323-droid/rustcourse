@@ -10,8 +10,10 @@ import {
 import {
   abortOpencodeSession,
   checkOpencodeHealth,
+  clearHiddenSessionIds,
   createInitialStreamState,
   createOpencodeSession,
+  deleteOpencodeSession,
   fetchOpencodeModels,
   fetchOpencodeSessions,
   fetchPendingPermissions,
@@ -71,6 +73,8 @@ interface PlaygroundContextValue {
   checkConnection: () => Promise<void>;
   refreshSessions: () => Promise<void>;
   switchSession: (nextSessionId: string) => Promise<void>;
+  deleteSession: (targetSessionId: string) => Promise<{ deletedOnServer: boolean; hiddenLocally: boolean }>;
+  restoreHiddenSessions: () => Promise<void>;
   sendPrompt: (input: { mode: PlaygroundMode; code: string; question: string }) => Promise<void>;
   cancelActivePrompt: () => void;
   newSession: () => void;
@@ -573,6 +577,46 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     [password, resolved],
   );
 
+  const deleteSession = useCallback(
+    async (targetSessionId: string) => {
+      if (!resolved.ok) {
+        throw new Error(resolved.error);
+      }
+      const connection = { baseUrl: resolved.baseUrl, password };
+      const wasActive = targetSessionId === sessionIdRef.current;
+      const wasStreaming = isPromptBusy(streamStateRef.current.isStreaming, Boolean(abortControllerRef.current));
+
+      if (wasActive) {
+        activeRunIdRef.current += 1;
+        abortControllerRef.current?.abort();
+        abortControllerRef.current = null;
+        rehydratedKeyRef.current = null;
+        if (wasStreaming) {
+          void abortOpencodeSession(connection, targetSessionId).catch(() => {});
+        }
+      }
+
+      const outcome = await deleteOpencodeSession(connection, targetSessionId);
+      setSessions((prev) => prev.filter((s) => s.id !== targetSessionId));
+
+      if (wasActive) {
+        setSessionId(null);
+        saveStoredSessionId(null);
+        setMessages([]);
+        setSavedMessageIds({});
+        setStreamState(createInitialStreamState(false));
+        setIsPromptInFlight(false);
+      }
+      return outcome;
+    },
+    [password, resolved],
+  );
+
+  const restoreHiddenSessions = useCallback(async () => {
+    clearHiddenSessionIds();
+    await refreshSessions();
+  }, [refreshSessions]);
+
   const value: PlaygroundContextValue = {
     connectionStatus,
     connectionError,
@@ -606,6 +650,8 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     checkConnection,
     refreshSessions,
     switchSession,
+    deleteSession,
+    restoreHiddenSessions,
     sendPrompt,
     cancelActivePrompt,
     newSession,

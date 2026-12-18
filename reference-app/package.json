@@ -10,7 +10,7 @@
     "typecheck": "tsc -b --noEmit",
     "index:projects": "node scripts/index-projects.mjs",
     "validate:content": "node scripts/validate-content.mjs",
-    "test": "node scripts/test-vault.mjs",
+    "test": "node scripts/test-vault.mjs && node --test scripts/test-opencode.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

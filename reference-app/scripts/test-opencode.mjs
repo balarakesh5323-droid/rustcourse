@@ -214,27 +214,94 @@ test('reduceStreamEvent queues permission.asked, clears on permission.replied, a
     'sess-1',
   );
   assert.equal(sIdle.isStreaming, false);
+
+  // V2 events: session.next.text.delta, permission.v2.asked/replied, session.next.step.failed
+  const v2Start = createInitialStreamState(true);
+  const v2Delta = reduceStreamEvent(
+    v2Start,
+    {
+      data: {
+        type: 'session.next.text.delta',
+        data: {
+          sessionID: 'sess-v2',
+          assistantMessageID: 'asst-1',
+          textID: 'txt-1',
+          delta: 'Borrowing ',
+        },
+      },
+    },
+    'sess-v2',
+  );
+  assert.equal(v2Delta.streamingText, 'Borrowing ');
+
+  const v2Perm = reduceStreamEvent(
+    v2Delta,
+    {
+      type: 'permission.v2.asked',
+      data: {
+        id: 'perm-v2',
+        sessionID: 'sess-v2',
+        action: 'bash',
+        resources: ['cargo check'],
+        metadata: { command: 'cargo check' },
+      },
+    },
+    'sess-v2',
+  );
+  assert.equal(v2Perm.pendingPermissions.length, 1);
+  assert.equal(v2Perm.pendingPermissions[0]?.permission, 'bash');
+  assert.deepEqual(v2Perm.pendingPermissions[0]?.patterns, ['cargo check']);
+
+  const v2Replied = reduceStreamEvent(
+    v2Perm,
+    {
+      type: 'permission.v2.replied',
+      data: { sessionID: 'sess-v2', requestID: 'perm-v2', reply: 'once' },
+    },
+    'sess-v2',
+  );
+  assert.equal(v2Replied.pendingPermissions.length, 0);
+
+  const v2Failed = reduceStreamEvent(
+    v2Replied,
+    {
+      type: 'session.next.step.failed',
+      data: {
+        sessionID: 'sess-v2',
+        assistantMessageID: 'asst-1',
+        error: { message: 'Model execution failed' },
+      },
+    },
+    'sess-v2',
+  );
+  assert.equal(v2Failed.isStreaming, false);
+  assert.equal(v2Failed.error, 'Model execution failed');
 });
 
 import {
+  checkOpencodeHealth,
   createConfiguredClient,
+  createOpencodeSession,
   fetchSessionMessages,
   formatPermissionMetadata,
   isPromptBusy,
   mergePendingPermissions,
+  replyToPermission,
   sendSessionPrompt,
 } from '../src/lib/opencodeClient.ts';
 
-test('createConfiguredClient preserves Content-Type alongside Basic Authorization header', async () => {
+test('createConfiguredClient preserves Content-Type alongside Basic Authorization header and cache no-store', async () => {
   const captured = [];
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input, init) => {
     const req = input instanceof Request ? input : new Request(input, init);
     captured.push({
+      url: req.url,
+      cache: req.cache,
       contentType: req.headers.get('content-type'),
       authorization: req.headers.get('authorization'),
     });
-    return new Response(JSON.stringify({ id: 'sess-created' }), {
+    return new Response(JSON.stringify({ data: { id: 'sess-created' } }), {
       status: 200,
       headers: { 'Content-Type': 'application/json' },
     });
@@ -245,8 +312,10 @@ test('createConfiguredClient preserves Content-Type alongside Basic Authorizatio
       baseUrl: 'http://localhost:4096',
       password: 'secret',
     });
-    await client.session.create({ title: 'RustVault Test' });
+    await client.v2.session.prompt({ sessionID: 's1', prompt: { text: 'Explain &' } });
     assert.equal(captured.length, 1);
+    assert.match(captured[0]?.url ?? '', /\/api\/session\/s1\/prompt$/);
+    assert.equal(captured[0]?.cache, 'no-store');
     assert.equal(captured[0]?.contentType, 'application/json');
     assert.equal(captured[0]?.authorization, `Basic ${btoa('opencode:secret')}`);
   } finally {
@@ -254,39 +323,82 @@ test('createConfiguredClient preserves Content-Type alongside Basic Authorizatio
   }
 });
 
-test('sendSessionPrompt and fetchSessionMessages surface AssistantMessage.error when parts are empty', async () => {
+test('checkOpencodeHealth uses /api/location and createOpencodeSession reads v2 response', async () => {
+  const seenUrls = [];
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
-    if (url.endsWith('/session/sess-1/message')) {
-      const method = input instanceof Request ? input.method : 'GET';
-      if (method === 'POST') {
-        return new Response(
-          JSON.stringify({
-            info: {
-              id: 'msg-err',
-              role: 'assistant',
-              error: { name: 'ProviderAuthError', data: { message: 'Missing provider API key' } },
-            },
-            parts: [],
-          }),
-          { status: 200, headers: { 'Content-Type': 'application/json' } },
-        );
-      }
+    seenUrls.push(url);
+    if (url.endsWith('/api/location')) {
+      return new Response(JSON.stringify({ directory: 'C:\\repo' }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.endsWith('/api/session')) {
+      return new Response(JSON.stringify({ data: { id: 'sess-v2-1' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response('<html></html>', { status: 404, headers: { 'Content-Type': 'text/html' } });
+  };
+
+  try {
+    const health = await checkOpencodeHealth({ baseUrl: 'http://127.0.0.1:4096' });
+    assert.equal(health.status, 'connected');
+    const sessionId = await createOpencodeSession({ baseUrl: 'http://127.0.0.1:4096' });
+    assert.equal(sessionId, 'sess-v2-1');
+    assert.ok(seenUrls.some((u) => u.endsWith('/api/location')));
+    assert.ok(seenUrls.some((u) => u.endsWith('/api/session')));
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('sendSessionPrompt and fetchSessionMessages surface v2 Assistant error and text', async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const method = input instanceof Request ? input.method : 'GET';
+    if (url.endsWith('/api/session/sess-1/prompt') && method === 'POST') {
+      return new Response(JSON.stringify({ data: { id: 'msg-user' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.endsWith('/api/session/sess-1/wait') && method === 'POST') {
+      return new Response(null, { status: 204 });
+    }
+    if (url.endsWith('/api/session/sess-1/message') && method === 'GET') {
       return new Response(
-        JSON.stringify([
-          {
-            info: {
-              id: 'msg-err',
-              role: 'assistant',
+        JSON.stringify({
+          data: [
+            {
+              id: 'msg-user',
+              type: 'user',
               time: { created: 1700000000000 },
+              text: 'Explain &',
+            },
+            {
+              id: 'msg-err',
+              type: 'assistant',
+              time: { created: 1700000001000 },
+              agent: 'build',
+              model: { providerID: 'p', id: 'm' },
+              content: [],
               error: { name: 'ProviderAuthError', data: { message: 'Missing provider API key' } },
             },
-            parts: [],
-          },
-        ]),
+          ],
+        }),
         { status: 200, headers: { 'Content-Type': 'application/json' } },
       );
+    }
+    if (url.endsWith('/api/session/sess-1/permission/perm-1/reply') && method === 'POST') {
+      return new Response(JSON.stringify({ data: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
     return new Response('{}', { status: 404 });
   };
@@ -299,8 +411,10 @@ test('sendSessionPrompt and fetchSessionMessages surface AssistantMessage.error 
     assert.equal(promptRes.error, 'Missing provider API key');
 
     const history = await fetchSessionMessages({ baseUrl: 'http://localhost:4096' }, 'sess-1');
-    assert.equal(history.length, 1);
-    assert.equal(history[0]?.error, 'Missing provider API key');
+    assert.equal(history.length, 2);
+    assert.equal(history[1]?.error, 'Missing provider API key');
+
+    await replyToPermission({ baseUrl: 'http://localhost:4096' }, 'sess-1', 'perm-1', 'once');
   } finally {
     globalThis.fetch = previousFetch;
   }

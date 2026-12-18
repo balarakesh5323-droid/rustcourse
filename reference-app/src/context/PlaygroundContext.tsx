@@ -263,7 +263,7 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
       let permissionPollTimer: number | undefined;
       try {
         if (!activeSessionId) {
-          activeSessionId = await createOpencodeSession(connection, 'RustVault Playground');
+          activeSessionId = await createOpencodeSession(connection);
           if (activeRunIdRef.current !== runId) return;
           rehydratedSessionRef.current = activeSessionId;
           setSessionId(activeSessionId);
@@ -277,6 +277,7 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
           const timeoutId = window.setTimeout(resolveReady, 250);
           void subscribeSessionEvents(
             connection,
+            resolvedSessionId,
             (event) => {
               if (activeRunIdRef.current !== runId) return;
               setStreamState((prev) => reduceStreamEvent(prev, event, resolvedSessionId));
@@ -370,9 +371,10 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
 
   const answerPermission = useCallback(
     async (requestId: string, reply: 'once' | 'always' | 'reject') => {
-      if (!resolved.ok) return;
+      const currentSessionId = sessionIdRef.current;
+      if (!resolved.ok || !currentSessionId) return;
       const connection = { baseUrl: resolved.baseUrl, password };
-      await replyToPermission(connection, requestId, reply);
+      await replyToPermission(connection, currentSessionId, requestId, reply);
       setStreamState((prev) => ({
         ...prev,
         pendingPermissions: prev.pendingPermissions.filter((p) => p.id !== requestId),

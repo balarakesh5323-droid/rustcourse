@@ -1,4 +1,10 @@
-import { createOpencodeClient, type Event, type OpencodeClient, type Part, type PermissionRequest } from '@opencode-ai/sdk/v2/client';
+import {
+  createOpencodeClient,
+  type OpencodeClient,
+  type Part,
+  type PermissionV2Request,
+  type SessionMessage,
+} from '@opencode-ai/sdk/v2/client';
 import { buildBasicAuthHeader } from './opencodeConfig.ts';
 import type { PlaygroundMode } from './opencodePrompts.ts';
 
@@ -111,8 +117,43 @@ function extractEventError(rawError: unknown): string {
   return 'OpenCode session returned an error.';
 }
 
+function extractAssistantError(info: unknown): string | undefined {
+  if (!info || typeof info !== 'object') return undefined;
+  const record = info as { error?: unknown };
+  if (!record.error) return undefined;
+  return extractEventError(record.error);
+}
+
+function unwrapEvent(rawEvent: unknown): { type: string; props: Record<string, unknown> } | null {
+  if (!rawEvent || typeof rawEvent !== 'object') return null;
+  const rawRecord = rawEvent as Record<string, unknown>;
+
+  let eventObj: Record<string, unknown> | null = null;
+  if (typeof rawRecord.type === 'string') {
+    eventObj = rawRecord;
+  } else if (
+    rawRecord.data &&
+    typeof rawRecord.data === 'object' &&
+    typeof (rawRecord.data as { type?: unknown }).type === 'string'
+  ) {
+    eventObj = rawRecord.data as Record<string, unknown>;
+  }
+
+  if (!eventObj || typeof eventObj.type !== 'string') return null;
+
+  const props =
+    eventObj.data && typeof eventObj.data === 'object'
+      ? (eventObj.data as Record<string, unknown>)
+      : eventObj.properties && typeof eventObj.properties === 'object'
+        ? (eventObj.properties as Record<string, unknown>)
+        : {};
+
+  return { type: eventObj.type, props };
+}
+
 /**
  * Pure reducer applying an OpenCode SSE event onto the active session's stream state.
+ * Supports both v2 durable session events (`event.data`) and v1 `event.properties`.
  * Events belonging to other sessions are ignored.
  */
 export function reduceStreamEvent(
@@ -120,26 +161,16 @@ export function reduceStreamEvent(
   rawEvent: unknown,
   activeSessionId: string,
 ): StreamEventState {
-  if (!rawEvent || typeof rawEvent !== 'object') {
-    return state;
-  }
+  const unwrapped = unwrapEvent(rawEvent);
+  if (!unwrapped) return state;
 
-  const event = rawEvent as { type?: unknown; properties?: unknown };
-  if (typeof event.type !== 'string') {
-    return state;
-  }
-
-  const props =
-    event.properties && typeof event.properties === 'object'
-      ? (event.properties as Record<string, unknown>)
-      : {};
-
+  const { type, props } = unwrapped;
   const eventSessionId = typeof props.sessionID === 'string' ? props.sessionID : undefined;
   if (eventSessionId && eventSessionId !== activeSessionId) {
     return state;
   }
 
-  switch (event.type) {
+  switch (type) {
     case 'message.updated': {
       const info = props.info as { id?: unknown; role?: unknown } | undefined;
       if (info && typeof info.id === 'string' && info.role === 'user') {
@@ -239,21 +270,37 @@ export function reduceStreamEvent(
       };
     }
 
-    case 'permission.asked': {
+    case 'permission.asked':
+    case 'permission.v2.asked': {
       const id = typeof props.id === 'string' ? props.id : undefined;
-      const permission = typeof props.permission === 'string' ? props.permission : 'tool';
+      const permission =
+        typeof props.action === 'string'
+          ? props.action
+          : typeof props.permission === 'string'
+            ? props.permission
+            : 'tool';
       if (!id) return state;
       if (state.pendingPermissions.some((item) => item.id === id)) {
         return state;
       }
+      const rawPatterns = Array.isArray(props.resources)
+        ? props.resources
+        : Array.isArray(props.patterns)
+          ? props.patterns
+          : [];
+      const rawAlways = Array.isArray(props.save)
+        ? props.save
+        : Array.isArray(props.always)
+          ? props.always
+          : [];
       const nextPermission: PendingPermission = {
         id,
         sessionID: eventSessionId ?? activeSessionId,
         permission,
-        patterns: Array.isArray(props.patterns) ? props.patterns.filter((p): p is string => typeof p === 'string') : [],
+        patterns: rawPatterns.filter((p): p is string => typeof p === 'string'),
         metadata:
           props.metadata && typeof props.metadata === 'object' ? (props.metadata as Record<string, unknown>) : {},
-        always: Array.isArray(props.always) ? props.always.filter((p): p is string => typeof p === 'string') : [],
+        always: rawAlways.filter((p): p is string => typeof p === 'string'),
       };
       return {
         ...state,
@@ -261,7 +308,8 @@ export function reduceStreamEvent(
       };
     }
 
-    case 'permission.replied': {
+    case 'permission.replied':
+    case 'permission.v2.replied': {
       const requestID = typeof props.requestID === 'string' ? props.requestID : undefined;
       if (!requestID) return state;
       return {
@@ -277,6 +325,7 @@ export function reduceStreamEvent(
       };
 
     case 'session.error':
+    case 'session.next.step.failed':
       return {
         ...state,
         isStreaming: false,
@@ -288,17 +337,11 @@ export function reduceStreamEvent(
   }
 }
 
-function extractAssistantError(info: unknown): string | undefined {
-  if (!info || typeof info !== 'object') return undefined;
-  const record = info as { error?: unknown };
-  if (!record.error) return undefined;
-  return extractEventError(record.error);
-}
-
 export function createConfiguredClient(connection: OpencodeClientConnection): OpencodeClient {
   const authHeader = buildBasicAuthHeader(connection.password ?? '');
   return createOpencodeClient({
     baseUrl: connection.baseUrl,
+    cache: 'no-store',
     ...(authHeader ? { headers: { Authorization: authHeader } } : {}),
   });
 }
@@ -319,17 +362,14 @@ function formatSdkError(error: unknown, status?: number): string {
 export async function checkOpencodeHealth(connection: OpencodeClientConnection): Promise<OpencodeHealthResult> {
   try {
     const client = createConfiguredClient(connection);
-    const result = await client.global.health();
+    const result = await client.v2.location.get();
     if (result.response?.status === 401 || result.response?.status === 403) {
       return { status: 'auth_required', error: 'OpenCode server requires a password (HTTP 401).' };
     }
-    if (result.error) {
+    if (result.error || !result.data) {
       return { status: 'error', error: formatSdkError(result.error, result.response?.status) };
     }
-    if (result.data?.healthy) {
-      return { status: 'connected', version: result.data.version };
-    }
-    return { status: 'error', error: 'OpenCode server reported unhealthy status.' };
+    return { status: 'connected' };
   } catch (err) {
     return {
       status: 'unreachable',
@@ -340,51 +380,72 @@ export async function checkOpencodeHealth(connection: OpencodeClientConnection):
 
 export async function fetchOpencodeModels(connection: OpencodeClientConnection): Promise<OpencodeModelOption[]> {
   const client = createConfiguredClient(connection);
-  const result = await client.provider.list();
-  if (result.error || !result.data) {
-    throw new Error(formatSdkError(result.error, result.response?.status));
+  const [modelsRes, providersRes] = await Promise.all([client.v2.model.list(), client.v2.provider.list()]);
+  if (modelsRes.error || !modelsRes.data) {
+    throw new Error(formatSdkError(modelsRes.error, modelsRes.response?.status));
   }
 
-  const { all, connected, default: defaults } = result.data;
-  const connectedSet = new Set(connected);
-  const providers = connectedSet.size > 0 ? all.filter((p) => connectedSet.has(p.id)) : all;
-
-  const options: OpencodeModelOption[] = [];
-  for (const provider of providers) {
-    const defaultModelId = defaults?.[provider.id];
-    for (const model of Object.values(provider.models ?? {})) {
-      options.push({
-        id: `${provider.id}/${model.id}`,
-        providerID: provider.id,
-        modelID: model.id,
-        label: `${provider.name}: ${model.name || model.id}`,
-        isDefault: defaultModelId === model.id,
-      });
-    }
+  const providerNameById = new Map<string, string>();
+  for (const p of providersRes.data?.data ?? []) {
+    providerNameById.set(p.id, p.name || p.id);
   }
+
+  const options: OpencodeModelOption[] = modelsRes.data.data.map((model) => {
+    const providerName = providerNameById.get(model.providerID) ?? model.providerID;
+    return {
+      id: `${model.providerID}/${model.id}`,
+      providerID: model.providerID,
+      modelID: model.id,
+      label: `${providerName}: ${model.name || model.id}`,
+    };
+  });
 
   options.sort((a, b) => a.label.localeCompare(b.label));
   return options;
 }
 
-export async function createOpencodeSession(
-  connection: OpencodeClientConnection,
-  title = 'RustVault Playground',
-): Promise<string> {
+export async function createOpencodeSession(connection: OpencodeClientConnection): Promise<string> {
   const client = createConfiguredClient(connection);
-  const result = await client.session.create({ title });
-  if (result.error || !result.data) {
+  const result = await client.v2.session.create({});
+  if (result.error || !result.data?.data) {
     throw new Error(formatSdkError(result.error, result.response?.status));
   }
-  return result.data.id;
+  return result.data.data.id;
 }
 
-export function extractTextFromParts(parts: Part[]): string {
-  return parts
-    .filter((p): p is Extract<Part, { type: 'text' }> => p.type === 'text' && !p.synthetic && !p.ignored)
-    .map((p) => p.text)
-    .join('\n')
-    .trim();
+function mapV2Message(entry: SessionMessage): PlaygroundMessage | null {
+  const createdAtMs = entry.time?.created;
+  const createdAt = createdAtMs ? new Date(createdAtMs).toISOString() : new Date().toISOString();
+
+  if (entry.type === 'user') {
+    const text = entry.text.trim();
+    if (!text) return null;
+    return {
+      id: entry.id,
+      role: 'user',
+      text,
+      createdAt,
+    };
+  }
+
+  if (entry.type === 'assistant') {
+    const text = entry.content
+      .filter((part): part is Extract<typeof part, { type: 'text' }> => part.type === 'text')
+      .map((part) => part.text)
+      .join('\n')
+      .trim();
+    const error = extractAssistantError(entry);
+    if (!text && !error) return null;
+    return {
+      id: entry.id,
+      role: 'assistant',
+      text,
+      ...(error ? { error } : {}),
+      createdAt,
+    };
+  }
+
+  return null;
 }
 
 export async function fetchSessionMessages(
@@ -392,25 +453,12 @@ export async function fetchSessionMessages(
   sessionID: string,
 ): Promise<PlaygroundMessage[]> {
   const client = createConfiguredClient(connection);
-  const result = await client.session.messages({ sessionID });
-  if (result.error || !result.data) {
+  const result = await client.v2.session.messages({ sessionID });
+  if (result.error || !result.data?.data) {
     throw new Error(formatSdkError(result.error, result.response?.status));
   }
 
-  return result.data
-    .map((entry) => {
-      const text = extractTextFromParts(entry.parts);
-      const error = extractAssistantError(entry.info);
-      const createdAtMs = entry.info.time?.created;
-      return {
-        id: entry.info.id,
-        role: entry.info.role,
-        text,
-        ...(error ? { error } : {}),
-        createdAt: createdAtMs ? new Date(createdAtMs).toISOString() : new Date().toISOString(),
-      } satisfies PlaygroundMessage;
-    })
-    .filter((msg) => msg.text.length > 0 || Boolean(msg.error));
+  return result.data.data.map(mapV2Message).filter((msg): msg is PlaygroundMessage => msg !== null);
 }
 
 export function parseModelSelection(modelKey: string): { providerID: string; modelID: string } | undefined {
@@ -434,31 +482,50 @@ export async function sendSessionPrompt(
   },
 ): Promise<{ text: string; messageId?: string; error?: string }> {
   const client = createConfiguredClient(connection);
-  const model = params.modelKey ? parseModelSelection(params.modelKey) : undefined;
-  const result = await client.session.prompt(
-    {
-      sessionID: params.sessionID,
-      ...(model ? { model } : {}),
-      parts: [{ type: 'text', text: params.promptText }],
-    },
-    params.signal ? { signal: params.signal } : undefined,
-  );
+  const reqOpts = params.signal ? { signal: params.signal } : undefined;
 
-  if (result.error || !result.data) {
-    throw new Error(formatSdkError(result.error, result.response?.status));
+  const model = params.modelKey ? parseModelSelection(params.modelKey) : undefined;
+  if (model) {
+    const switchRes = await client.v2.session.switchModel(
+      {
+        sessionID: params.sessionID,
+        model: { providerID: model.providerID, id: model.modelID },
+      },
+      reqOpts,
+    );
+    if (switchRes.error) {
+      throw new Error(formatSdkError(switchRes.error, switchRes.response?.status));
+    }
   }
 
-  const assistantError = extractAssistantError(result.data.info);
+  const promptRes = await client.v2.session.prompt(
+    {
+      sessionID: params.sessionID,
+      prompt: { text: params.promptText },
+    },
+    reqOpts,
+  );
+  if (promptRes.error || !promptRes.data) {
+    throw new Error(formatSdkError(promptRes.error, promptRes.response?.status));
+  }
+
+  const waitRes = await client.v2.session.wait({ sessionID: params.sessionID }, reqOpts);
+  if (waitRes.error) {
+    throw new Error(formatSdkError(waitRes.error, waitRes.response?.status));
+  }
+
+  const history = await fetchSessionMessages(connection, params.sessionID);
+  const lastAssistant = [...history].reverse().find((msg) => msg.role === 'assistant');
   return {
-    text: extractTextFromParts(result.data.parts),
-    messageId: result.data.info.id,
-    ...(assistantError ? { error: assistantError } : {}),
+    text: lastAssistant?.text ?? '',
+    messageId: lastAssistant?.id,
+    ...(lastAssistant?.error ? { error: lastAssistant.error } : {}),
   };
 }
 
 export async function abortOpencodeSession(connection: OpencodeClientConnection, sessionID: string): Promise<void> {
   const client = createConfiguredClient(connection);
-  await client.session.abort({ sessionID });
+  await client.v2.session.interrupt({ sessionID });
 }
 
 export async function fetchPendingPermissions(
@@ -466,29 +533,28 @@ export async function fetchPendingPermissions(
   sessionID: string,
 ): Promise<PendingPermission[]> {
   const client = createConfiguredClient(connection);
-  const result = await client.permission.list();
-  if (result.error || !result.data) {
+  const result = await client.v2.session.permission.list({ sessionID });
+  if (result.error || !result.data?.data) {
     return [];
   }
-  return result.data
-    .filter((item: PermissionRequest) => item.sessionID === sessionID)
-    .map((item: PermissionRequest) => ({
-      id: item.id,
-      sessionID: item.sessionID,
-      permission: item.permission,
-      patterns: item.patterns,
-      metadata: item.metadata,
-      always: item.always,
-    }));
+  return result.data.data.map((item: PermissionV2Request) => ({
+    id: item.id,
+    sessionID: item.sessionID,
+    permission: item.action,
+    patterns: item.resources,
+    metadata: item.metadata ?? {},
+    always: item.save ?? [],
+  }));
 }
 
 export async function replyToPermission(
   connection: OpencodeClientConnection,
+  sessionID: string,
   requestID: string,
   reply: 'once' | 'always' | 'reject',
 ): Promise<void> {
   const client = createConfiguredClient(connection);
-  const result = await client.permission.reply({ requestID, reply });
+  const result = await client.v2.session.permission.reply({ sessionID, requestID, reply });
   if (result.error) {
     throw new Error(formatSdkError(result.error, result.response?.status));
   }
@@ -496,12 +562,13 @@ export async function replyToPermission(
 
 export async function subscribeSessionEvents(
   connection: OpencodeClientConnection,
-  onEvent: (event: Event) => void,
+  sessionID: string,
+  onEvent: (event: unknown) => void,
   signal: AbortSignal,
   onReady?: () => void,
 ): Promise<void> {
   const client = createConfiguredClient(connection);
-  const subscription = await client.event.subscribe({}, { signal });
+  const subscription = await client.v2.session.events({ sessionID }, { signal });
   onReady?.();
   for await (const event of subscription.stream) {
     if (signal.aborted) break;

@@ -58,12 +58,6 @@ export interface StreamEventState {
   error: string | null;
 }
 
-const unsupportedWaitUrls = new Set<string>();
-
-export function resetOpencodeCapabilityCache(): void {
-  unsupportedWaitUrls.clear();
-}
-
 export function isPromptBusy(isStreaming: boolean, hasActiveRequest: boolean): boolean {
   return isStreaming || hasActiveRequest;
 }
@@ -705,33 +699,14 @@ export async function sendSessionPrompt(
     throw new Error(formatSdkError(promptRes.error, promptRes.response?.status));
   }
 
-  if (unsupportedWaitUrls.has(connection.baseUrl)) {
-    await waitForMessagesCompletion(
-      client,
-      params.sessionID,
-      previousAssistantIds,
-      params.signal,
-      params.pollIntervalMs,
-      params.settledPromise,
-    );
-  } else {
-    const waitRes = await client.v2.session.wait({ sessionID: params.sessionID }, reqOpts);
-    if (waitRes.error) {
-      if (waitRes.response?.status === 404) {
-        unsupportedWaitUrls.add(connection.baseUrl);
-        await waitForMessagesCompletion(
-          client,
-          params.sessionID,
-          previousAssistantIds,
-          params.signal,
-          params.pollIntervalMs,
-          params.settledPromise,
-        );
-      } else {
-        throw new Error(formatSdkError(waitRes.error, waitRes.response?.status));
-      }
-    }
-  }
+  await waitForMessagesCompletion(
+    client,
+    params.sessionID,
+    previousAssistantIds,
+    params.signal,
+    params.pollIntervalMs,
+    params.settledPromise,
+  );
 
   const history = await fetchSessionMessages(connection, params.sessionID);
   const lastAssistant = [...history].reverse().find((msg) => msg.role === 'assistant');

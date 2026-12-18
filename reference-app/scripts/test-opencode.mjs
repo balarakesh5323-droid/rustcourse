@@ -326,7 +326,6 @@ import {
   isPromptBusy,
   mergePendingPermissions,
   replyToPermission,
-  resetOpencodeCapabilityCache,
   sendSessionPrompt,
   subscribeSessionEvents,
 } from '../src/lib/opencodeClient.ts';
@@ -402,11 +401,13 @@ test('checkOpencodeHealth uses /api/location and createOpencodeSession sends JSO
 
 test('sendSessionPrompt sends flat text payload (with nested prompt fallback) and surfaces v2 Assistant error', async () => {
   const promptBodies = [];
+  let prompted = false;
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
     const method = input instanceof Request ? input.method : 'GET';
     if (url.endsWith('/api/session/sess-1/prompt') && method === 'POST') {
+      prompted = true;
       const bodyText = input instanceof Request ? await input.text() : '';
       promptBodies.push(JSON.parse(bodyText));
       return new Response(JSON.stringify({ data: { id: 'msg-user' } }), {
@@ -414,13 +415,9 @@ test('sendSessionPrompt sends flat text payload (with nested prompt fallback) an
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    if (url.endsWith('/api/session/sess-1/wait') && method === 'POST') {
-      return new Response(null, { status: 204 });
-    }
     if (url.endsWith('/api/session/sess-1/message') && method === 'GET') {
-      return new Response(
-        JSON.stringify({
-          data: [
+      const data = prompted
+        ? [
             {
               id: 'msg-user',
               type: 'user',
@@ -436,10 +433,12 @@ test('sendSessionPrompt sends flat text payload (with nested prompt fallback) an
               content: [],
               error: { name: 'ProviderAuthError', data: { message: 'Missing provider API key' } },
             },
-          ],
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      );
+          ]
+        : [];
+      return new Response(JSON.stringify({ data }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
     if (url.endsWith('/api/session/sess-1/permission/perm-1/reply') && method === 'POST') {
       return new Response(JSON.stringify({ data: true }), {
@@ -500,15 +499,16 @@ test('formatPermissionMetadata extracts readable entries from permission metadat
   ]);
 });
 
-test('sendSessionPrompt caches 404 /wait per baseUrl and resolves immediately on settledPromise', async () => {
-  resetOpencodeCapabilityCache();
+test('sendSessionPrompt completes via settledPromise and message polling without calling /wait', async () => {
   let waitCalls = 0;
   let messageCalls = 0;
+  let prompted = false;
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
     const method = input instanceof Request ? input.method : 'GET';
     if (url.endsWith('/api/session/sess-cache/prompt') && method === 'POST') {
+      prompted = true;
       return new Response(JSON.stringify({ data: { id: 'msg-u1' } }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -520,9 +520,8 @@ test('sendSessionPrompt caches 404 /wait per baseUrl and resolves immediately on
     }
     if (url.endsWith('/api/session/sess-cache/message') && method === 'GET') {
       messageCalls++;
-      return new Response(
-        JSON.stringify({
-          data: [
+      const data = prompted
+        ? [
             { id: 'msg-u1', type: 'user', time: { created: 1000 }, text: 'Hi' },
             {
               id: 'msg-a1',
@@ -533,16 +532,17 @@ test('sendSessionPrompt caches 404 /wait per baseUrl and resolves immediately on
               finish: 'stop',
               content: [{ type: 'text', id: 't1', text: 'Done!' }],
             },
-          ],
-        }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } },
-      );
+          ]
+        : [];
+      return new Response(JSON.stringify({ data }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
     }
     return new Response('Not Found', { status: 404 });
   };
 
   try {
-    // First prompt learns /wait is 404; settledPromise resolves fast without waiting 5s poll
     const started = Date.now();
     const res1 = await sendSessionPrompt(
       { baseUrl: 'http://127.0.0.1:4096' },
@@ -554,25 +554,11 @@ test('sendSessionPrompt caches 404 /wait per baseUrl and resolves immediately on
       },
     );
     assert.equal(res1.text, 'Done!');
-    assert.equal(waitCalls, 1);
+    assert.equal(waitCalls, 0);
     assert.ok(Date.now() - started < 1000, 'Expected settledPromise to bypass long poll wait');
-
-    // Second prompt to same baseUrl skips /wait completely
-    const res2 = await sendSessionPrompt(
-      { baseUrl: 'http://127.0.0.1:4096' },
-      {
-        sessionID: 'sess-cache',
-        promptText: 'Hi again',
-        pollIntervalMs: 5000,
-        settledPromise: Promise.resolve(),
-      },
-    );
-    assert.equal(res2.text, 'Done!');
-    assert.equal(waitCalls, 1);
-    assert.ok(messageCalls >= 2);
+    assert.ok(messageCalls >= 1);
   } finally {
     globalThis.fetch = previousFetch;
-    resetOpencodeCapabilityCache();
   }
 });
 

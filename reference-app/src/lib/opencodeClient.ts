@@ -476,6 +476,74 @@ export function parseModelSelection(modelKey: string): { providerID: string; mod
   };
 }
 
+function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
+  if (signal?.aborted) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+function isAssistantMessageComplete(entry: SessionMessage): boolean {
+  if (entry.type !== 'assistant') return false;
+  if (entry.time?.completed !== undefined) return true;
+  if (entry.error !== undefined) return true;
+  if (entry.finish && entry.finish !== 'tool-calls') return true;
+  return false;
+}
+
+async function waitForMessagesCompletion(
+  client: OpencodeClient,
+  sessionID: string,
+  previousAssistantIds: Set<string>,
+  signal?: AbortSignal,
+  pollIntervalMs = 450,
+): Promise<void> {
+  const maxWaitMs = 180_000;
+  const startedAt = Date.now();
+
+  while (!signal?.aborted && Date.now() - startedAt < maxWaitMs) {
+    const msgRes = await client.v2.session.messages({ sessionID }, signal ? { signal } : undefined);
+    if (!msgRes.error && msgRes.data?.data) {
+      const assistantMessages = msgRes.data.data.filter(
+        (m): m is Extract<SessionMessage, { type: 'assistant' }> => m.type === 'assistant',
+      );
+      const latestNewAssistant = [...assistantMessages]
+        .reverse()
+        .find((m) => !previousAssistantIds.has(m.id));
+      if (latestNewAssistant && isAssistantMessageComplete(latestNewAssistant)) {
+        return;
+      }
+
+      if (latestNewAssistant) {
+        try {
+          const activeRes = await client.v2.session.active(signal ? { signal } : undefined);
+          if (!activeRes.error && activeRes.data && activeRes.data.data) {
+            const activeData = activeRes.data.data as unknown;
+            const stillActive = Array.isArray(activeData)
+              ? activeData.some((s) => typeof s === 'object' && s !== null && (s as { id?: string }).id === sessionID)
+              : typeof activeData === 'object' && activeData !== null && sessionID in activeData;
+            if (!stillActive) {
+              return;
+            }
+          }
+        } catch {
+          // Optional active check; keep polling messages
+        }
+      }
+    }
+
+    await sleepWithAbort(pollIntervalMs, signal);
+  }
+}
+
 export async function sendSessionPrompt(
   connection: OpencodeClientConnection,
   params: {
@@ -483,10 +551,23 @@ export async function sendSessionPrompt(
     promptText: string;
     modelKey?: string;
     signal?: AbortSignal;
+    pollIntervalMs?: number;
   },
 ): Promise<{ text: string; messageId?: string; error?: string }> {
   const client = createConfiguredClient(connection);
   const reqOpts = params.signal ? { signal: params.signal } : undefined;
+
+  const previousAssistantIds = new Set<string>();
+  try {
+    const prevRes = await client.v2.session.messages({ sessionID: params.sessionID }, reqOpts);
+    for (const msg of prevRes.data?.data ?? []) {
+      if (msg.type === 'assistant') {
+        previousAssistantIds.add(msg.id);
+      }
+    }
+  } catch {
+    // Proceed even if initial history read fails
+  }
 
   const model = params.modelKey ? parseModelSelection(params.modelKey) : undefined;
   if (model) {
@@ -526,7 +607,17 @@ export async function sendSessionPrompt(
 
   const waitRes = await client.v2.session.wait({ sessionID: params.sessionID }, reqOpts);
   if (waitRes.error) {
-    throw new Error(formatSdkError(waitRes.error, waitRes.response?.status));
+    if (waitRes.response?.status === 404) {
+      await waitForMessagesCompletion(
+        client,
+        params.sessionID,
+        previousAssistantIds,
+        params.signal,
+        params.pollIntervalMs,
+      );
+    } else {
+      throw new Error(formatSdkError(waitRes.error, waitRes.response?.status));
+    }
   }
 
   const history = await fetchSessionMessages(connection, params.sessionID);
@@ -583,10 +674,33 @@ export async function subscribeSessionEvents(
   onReady?: () => void,
 ): Promise<void> {
   const client = createConfiguredClient(connection);
-  const subscription = await client.v2.session.events({ sessionID }, { signal });
+  let sessionEventsFailed = false;
+  const sessionSub = await client.v2.session.events(
+    { sessionID },
+    {
+      signal,
+      sseMaxRetryAttempts: 1,
+      onSseError: () => {
+        sessionEventsFailed = true;
+      },
+    },
+  );
   onReady?.();
-  for await (const event of subscription.stream) {
+
+  for await (const event of sessionSub.stream) {
     if (signal.aborted) break;
     onEvent(event);
+  }
+
+  // Some OpenCode builds expose `/api/event` instead of `/api/session/{id}/event`.
+  if (sessionEventsFailed && !signal.aborted) {
+    const globalSub = await client.v2.event.subscribe({
+      signal,
+      sseMaxRetryAttempts: 1,
+    });
+    for await (const event of globalSub.stream) {
+      if (signal.aborted) break;
+      onEvent(event);
+    }
   }
 }

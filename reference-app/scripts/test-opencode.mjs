@@ -458,3 +458,119 @@ test('formatPermissionMetadata extracts readable entries from permission metadat
     { key: 'cwd', value: '/repo' },
   ]);
 });
+
+import { subscribeSessionEvents } from '../src/lib/opencodeClient.ts';
+
+test('sendSessionPrompt falls back to polling messages when /wait returns 404', async () => {
+  let pollCount = 0;
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const method = input instanceof Request ? input.method : 'GET';
+    if (url.endsWith('/api/session/sess-404/prompt') && method === 'POST') {
+      return new Response(JSON.stringify({ data: { id: 'msg-u1' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.endsWith('/api/session/sess-404/wait') && method === 'POST') {
+      return new Response('Not Found', { status: 404, statusText: 'Not Found' });
+    }
+    if (url.endsWith('/api/session/sess-404/message') && method === 'GET') {
+      pollCount++;
+      const messages =
+        pollCount === 1
+          ? []
+          : pollCount === 2
+            ? [
+                { id: 'msg-u1', type: 'user', time: { created: 1000 }, text: 'Hi' },
+                {
+                  id: 'msg-a1',
+                  type: 'assistant',
+                  time: { created: 1001 },
+                  agent: 'build',
+                  model: { providerID: 'p', id: 'm' },
+                  content: [{ type: 'text', id: 't1', text: 'Working...' }],
+                },
+              ]
+            : [
+                { id: 'msg-u1', type: 'user', time: { created: 1000 }, text: 'Hi' },
+                {
+                  id: 'msg-a1',
+                  type: 'assistant',
+                  time: { created: 1001, completed: 1002 },
+                  agent: 'build',
+                  model: { providerID: 'p', id: 'm' },
+                  finish: 'stop',
+                  content: [{ type: 'text', id: 't1', text: 'Final Rust explanation' }],
+                },
+              ];
+      return new Response(JSON.stringify({ data: messages }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response('Not Found', { status: 404 });
+  };
+
+  try {
+    const res = await sendSessionPrompt(
+      { baseUrl: 'http://127.0.0.1:4096' },
+      { sessionID: 'sess-404', promptText: 'Hi', pollIntervalMs: 10 },
+    );
+    assert.equal(res.text, 'Final Rust explanation');
+    assert.equal(res.messageId, 'msg-a1');
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('subscribeSessionEvents falls back to /api/event when /api/session/{id}/event returns 404', async () => {
+  const seenUrls = [];
+  const received = [];
+  const controller = new AbortController();
+  const previousFetch = globalThis.fetch;
+
+  globalThis.fetch = async (input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    seenUrls.push(url);
+    if (url.endsWith('/api/session/sess-404/event')) {
+      return new Response('Not Found', { status: 404, statusText: 'Not Found' });
+    }
+    if (url.endsWith('/api/event')) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        start(ctrl) {
+          ctrl.enqueue(
+            encoder.encode(
+              'data: {"type":"session.next.text.delta","data":{"sessionID":"sess-404","assistantMessageID":"a1","textID":"t1","delta":"OK"}}\n\n',
+            ),
+          );
+          ctrl.close();
+        },
+      });
+      return new Response(stream, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      });
+    }
+    return new Response('Not Found', { status: 404 });
+  };
+
+  try {
+    await subscribeSessionEvents(
+      { baseUrl: 'http://127.0.0.1:4096' },
+      'sess-404',
+      (evt) => {
+        received.push(evt);
+        controller.abort();
+      },
+      controller.signal,
+    );
+    assert.ok(seenUrls.some((u) => u.endsWith('/api/session/sess-404/event')));
+    assert.ok(seenUrls.some((u) => u.endsWith('/api/event')));
+    assert.equal(received.length, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});

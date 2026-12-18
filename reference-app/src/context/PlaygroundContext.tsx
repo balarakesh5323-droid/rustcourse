@@ -13,17 +13,24 @@ import {
   createInitialStreamState,
   createOpencodeSession,
   fetchOpencodeModels,
+  fetchOpencodeSessions,
   fetchPendingPermissions,
+  fetchPendingQuestions,
   fetchSessionMessages,
   isPromptBusy,
   mergePendingPermissions,
+  mergePendingQuestions,
   reduceStreamEvent,
+  rejectQuestion,
   replyToPermission,
+  replyToQuestion,
   sendSessionPrompt,
   subscribeSessionEvents,
   type OpencodeHealthResult,
   type OpencodeModelOption,
+  type OpencodeSessionSummary,
   type PendingPermission,
+  type PendingQuestion,
   type PlaygroundMessage,
   type StreamEventState,
 } from '@/lib/opencodeClient';
@@ -42,12 +49,18 @@ interface PlaygroundContextValue {
   selectedModel: string;
   setSelectedModel: (modelId: string) => void;
   sessionId: string | null;
+  sessions: OpencodeSessionSummary[];
+  sessionsLoading: boolean;
   messages: PlaygroundMessage[];
+  savedMessageIds: Record<string, boolean>;
+  markMessageSaved: (messageId: string) => void;
   isStreaming: boolean;
   streamingText: string;
   activeToolStatus: string | null;
+  activeToolEvents: string[];
   streamError: string | null;
   pendingPermissions: PendingPermission[];
+  pendingQuestions: PendingQuestion[];
   draftMode: PlaygroundMode;
   draftCode: string;
   draftQuestion: string;
@@ -56,10 +69,14 @@ interface PlaygroundContextValue {
   setDraftQuestion: (question: string) => void;
   openSnippetInPlayground: (input: { code: string; mode?: PlaygroundMode; question?: string }) => void;
   checkConnection: () => Promise<void>;
+  refreshSessions: () => Promise<void>;
+  switchSession: (nextSessionId: string) => Promise<void>;
   sendPrompt: (input: { mode: PlaygroundMode; code: string; question: string }) => Promise<void>;
   cancelActivePrompt: () => void;
   newSession: () => void;
   answerPermission: (requestId: string, reply: 'once' | 'always' | 'reject') => Promise<void>;
+  answerQuestion: (requestId: string, answers: Array<Array<string>>) => Promise<void>;
+  dismissQuestion: (requestId: string) => Promise<void>;
 }
 
 const PlaygroundContext = createContext<PlaygroundContextValue | null>(null);
@@ -81,7 +98,10 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
   const [serverVersion, setServerVersion] = useState<string | null>(null);
   const [models, setModels] = useState<OpencodeModelOption[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(() => loadStoredSessionId());
+  const [sessions, setSessions] = useState<OpencodeSessionSummary[]>([]);
+  const [sessionsLoading, setSessionsLoading] = useState(false);
   const [messages, setMessages] = useState<PlaygroundMessage[]>([]);
+  const [savedMessageIds, setSavedMessageIds] = useState<Record<string, boolean>>({});
   const [streamState, setStreamState] = useState<StreamEventState>(() => createInitialStreamState(false));
   const [isPromptInFlight, setIsPromptInFlight] = useState(false);
   const [draftMode, setDraftMode] = useState<PlaygroundMode>('explain-syntax');
@@ -97,7 +117,8 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
   const activeRunIdRef = useRef(0);
   const checkRunIdRef = useRef(0);
   const abortControllerRef = useRef<AbortController | null>(null);
-  const rehydratedSessionRef = useRef<string | null>(null);
+  const rehydratedKeyRef = useRef<string | null>(null);
+  const lastBaseUrlRef = useRef<string | null>(null);
 
   const resolved = useMemo(
     () => resolveOpencodeBaseUrl(opencodeConnectionMode, opencodeBaseUrl),
@@ -117,6 +138,10 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     [updatePreferences],
   );
 
+  const markMessageSaved = useCallback((messageId: string) => {
+    setSavedMessageIds((prev) => ({ ...prev, [messageId]: true }));
+  }, []);
+
   const openSnippetInPlayground = useCallback(
     (input: { code: string; mode?: PlaygroundMode; question?: string }) => {
       setDraftMode(input.mode ?? 'explain-syntax');
@@ -125,6 +150,38 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     },
     [],
   );
+
+  // Reset stale session pointer and thread if the user switches to a different OpenCode server URL.
+  useEffect(() => {
+    if (!resolvedBaseUrl) return;
+    if (lastBaseUrlRef.current !== null && lastBaseUrlRef.current !== resolvedBaseUrl) {
+      activeRunIdRef.current += 1;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      rehydratedKeyRef.current = null;
+      setSessionId(null);
+      saveStoredSessionId(null);
+      setMessages([]);
+      setSavedMessageIds({});
+      setSessions([]);
+      setStreamState(createInitialStreamState(false));
+      setIsPromptInFlight(false);
+    }
+    lastBaseUrlRef.current = resolvedBaseUrl;
+  }, [resolvedBaseUrl]);
+
+  const refreshSessions = useCallback(async () => {
+    if (!enableOpencode || !resolved.ok) return;
+    setSessionsLoading(true);
+    try {
+      const list = await fetchOpencodeSessions({ baseUrl: resolved.baseUrl, password });
+      setSessions(list);
+    } catch {
+      // Keep prior sessions list on transient failure
+    } finally {
+      setSessionsLoading(false);
+    }
+  }, [enableOpencode, password, resolved]);
 
   const checkConnection = useCallback(async () => {
     if (!enableOpencode) return;
@@ -157,34 +214,40 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     setServerVersion(health.version ?? null);
 
     try {
-      const loadedModels = await fetchOpencodeModels(connection);
+      const [loadedModels, loadedSessions] = await Promise.all([
+        fetchOpencodeModels(connection).catch(() => []),
+        fetchOpencodeSessions(connection).catch(() => []),
+      ]);
       if (checkRunIdRef.current !== checkId) return;
       setModels(loadedModels);
+      setSessions(loadedSessions);
     } catch {
       if (checkRunIdRef.current !== checkId) return;
-      setModels([]);
     }
 
     const currentSessionId = sessionIdRef.current;
-    if (currentSessionId && rehydratedSessionRef.current !== currentSessionId) {
-      rehydratedSessionRef.current = currentSessionId;
+    const rehydrateKey = currentSessionId ? `${resolved.baseUrl}::${currentSessionId}` : null;
+    if (currentSessionId && rehydrateKey && rehydratedKeyRef.current !== rehydrateKey) {
+      rehydratedKeyRef.current = rehydrateKey;
       try {
-        const [history, pending] = await Promise.all([
+        const [history, pendingPerms, pendingQs] = await Promise.all([
           fetchSessionMessages(connection, currentSessionId),
           fetchPendingPermissions(connection, currentSessionId),
+          fetchPendingQuestions(connection, currentSessionId),
         ]);
         if (checkRunIdRef.current !== checkId) return;
         setMessages((prev) => (prev.length === 0 ? history : prev));
-        if (pending.length > 0) {
+        if (pendingPerms.length > 0 || pendingQs.length > 0) {
           setStreamState((prev) => ({
             ...prev,
-            pendingPermissions: mergePendingPermissions(prev.pendingPermissions, pending),
+            pendingPermissions: mergePendingPermissions(prev.pendingPermissions, pendingPerms),
+            pendingQuestions: mergePendingQuestions(prev.pendingQuestions, pendingQs),
           }));
         }
       } catch {
         if (checkRunIdRef.current !== checkId) return;
         // Session may no longer exist on the server; clear stale local pointer
-        rehydratedSessionRef.current = null;
+        rehydratedKeyRef.current = null;
         setSessionId(null);
         saveStoredSessionId(null);
       }
@@ -218,6 +281,9 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
           id: makeLocalId('asst'),
           role: 'assistant',
           text: partial,
+          ...(streamStateRef.current.toolEvents.length > 0
+            ? { toolsUsed: streamStateRef.current.toolEvents }
+            : {}),
           createdAt: new Date().toISOString(),
         },
       ]);
@@ -237,10 +303,11 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     activeRunIdRef.current += 1;
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
-    rehydratedSessionRef.current = null;
+    rehydratedKeyRef.current = null;
     setSessionId(null);
     saveStoredSessionId(null);
     setMessages([]);
+    setSavedMessageIds({});
     setStreamState(createInitialStreamState(false));
     setIsPromptInFlight(false);
 
@@ -248,6 +315,55 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
       void abortOpencodeSession({ baseUrl: resolved.baseUrl, password }, previousSessionId).catch(() => {});
     }
   }, [password, resolved]);
+
+  const switchSession = useCallback(
+    async (nextSessionId: string) => {
+      if (!resolved.ok || !nextSessionId.trim()) return;
+      const previousSessionId = sessionIdRef.current;
+      const wasActive = isPromptBusy(streamStateRef.current.isStreaming, Boolean(abortControllerRef.current));
+
+      activeRunIdRef.current += 1;
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      setIsPromptInFlight(false);
+      setStreamState(createInitialStreamState(false));
+
+      if (wasActive && previousSessionId && previousSessionId !== nextSessionId) {
+        void abortOpencodeSession({ baseUrl: resolved.baseUrl, password }, previousSessionId).catch(() => {});
+      }
+
+      const connection = { baseUrl: resolved.baseUrl, password };
+      rehydratedKeyRef.current = `${resolved.baseUrl}::${nextSessionId}`;
+      setSessionId(nextSessionId);
+      saveStoredSessionId(nextSessionId);
+      setSavedMessageIds({});
+
+      try {
+        const [history, pendingPerms, pendingQs] = await Promise.all([
+          fetchSessionMessages(connection, nextSessionId),
+          fetchPendingPermissions(connection, nextSessionId),
+          fetchPendingQuestions(connection, nextSessionId),
+        ]);
+        setMessages(history);
+        setStreamState((prev) => ({
+          ...prev,
+          pendingPermissions: pendingPerms,
+          pendingQuestions: pendingQs,
+        }));
+      } catch (err) {
+        setMessages([
+          {
+            id: makeLocalId('err'),
+            role: 'assistant',
+            text: '',
+            error: err instanceof Error ? err.message : 'Unable to load session history.',
+            createdAt: new Date().toISOString(),
+          },
+        ]);
+      }
+    },
+    [password, resolved],
+  );
 
   const sendPrompt = useCallback(
     async (input: { mode: PlaygroundMode; code: string; question: string }) => {
@@ -280,14 +396,15 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
       setStreamState(createInitialStreamState(true));
 
       let activeSessionId = sessionId;
-      let permissionPollTimer: number | undefined;
+      let promptPollTimer: number | undefined;
       try {
         if (!activeSessionId) {
           activeSessionId = await createOpencodeSession(connection);
           if (activeRunIdRef.current !== runId) return;
-          rehydratedSessionRef.current = activeSessionId;
+          rehydratedKeyRef.current = `${resolved.baseUrl}::${activeSessionId}`;
           setSessionId(activeSessionId);
           saveStoredSessionId(activeSessionId);
+          void refreshSessions();
         }
 
         const resolvedSessionId = activeSessionId;
@@ -296,7 +413,6 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
           resolveTurnSettled = resolve;
         });
 
-        // Wait briefly for the SSE handshake before firing session.prompt so early events are not missed.
         await new Promise<void>((resolveReady) => {
           const timeoutId = window.setTimeout(resolveReady, 250);
           void subscribeSessionEvents(
@@ -325,17 +441,20 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
 
         if (activeRunIdRef.current !== runId || controller.signal.aborted) return;
 
-        permissionPollTimer = window.setInterval(() => {
+        promptPollTimer = window.setInterval(() => {
           if (activeRunIdRef.current !== runId || controller.signal.aborted) return;
-          void fetchPendingPermissions(connection, resolvedSessionId)
-            .then((pending) => {
-              if (activeRunIdRef.current !== runId || pending.length === 0) return;
-              setStreamState((prev) => ({
-                ...prev,
-                pendingPermissions: mergePendingPermissions(prev.pendingPermissions, pending),
-              }));
-            })
-            .catch(() => {});
+          void Promise.all([
+            fetchPendingPermissions(connection, resolvedSessionId).catch(() => []),
+            fetchPendingQuestions(connection, resolvedSessionId).catch(() => []),
+          ]).then(([pendingPerms, pendingQs]) => {
+            if (activeRunIdRef.current !== runId) return;
+            if (pendingPerms.length === 0 && pendingQs.length === 0) return;
+            setStreamState((prev) => ({
+              ...prev,
+              pendingPermissions: mergePendingPermissions(prev.pendingPermissions, pendingPerms),
+              pendingQuestions: mergePendingQuestions(prev.pendingQuestions, pendingQs),
+            }));
+          });
         }, 1500);
 
         const result = await sendSessionPrompt(connection, {
@@ -352,6 +471,10 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
 
         const finalText = result.text.trim() || streamStateRef.current.streamingText.trim();
         const turnError = result.error ?? streamStateRef.current.error ?? undefined;
+        const toolsUsed =
+          streamStateRef.current.toolEvents.length > 0
+            ? streamStateRef.current.toolEvents
+            : result.toolsUsed;
         if (finalText || turnError) {
           setMessages((prev) => [
             ...prev,
@@ -359,11 +482,14 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
               id: result.messageId ?? makeLocalId('asst'),
               role: 'assistant',
               text: finalText,
+              mode: input.mode,
+              ...(toolsUsed && toolsUsed.length > 0 ? { toolsUsed } : {}),
               ...(turnError ? { error: turnError } : {}),
               createdAt: new Date().toISOString(),
             },
           ]);
         }
+        void refreshSessions();
       } catch (err) {
         if (activeRunIdRef.current !== runId || controller.signal.aborted) {
           return;
@@ -376,13 +502,17 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
             id: makeLocalId('err'),
             role: 'assistant',
             text: fallbackPartial || '',
+            mode: input.mode,
+            ...(streamStateRef.current.toolEvents.length > 0
+              ? { toolsUsed: streamStateRef.current.toolEvents }
+              : {}),
             error: message,
             createdAt: new Date().toISOString(),
           },
         ]);
       } finally {
-        if (permissionPollTimer !== undefined) {
-          window.clearInterval(permissionPollTimer);
+        if (promptPollTimer !== undefined) {
+          window.clearInterval(promptPollTimer);
         }
         if (activeRunIdRef.current === runId) {
           controller.abort();
@@ -393,11 +523,12 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
           setStreamState((prev) => ({
             ...createInitialStreamState(false),
             pendingPermissions: prev.pendingPermissions,
+            pendingQuestions: prev.pendingQuestions,
           }));
         }
       }
     },
-    [opencodeModel, password, resolved, sessionId],
+    [opencodeModel, password, refreshSessions, resolved, sessionId],
   );
 
   const answerPermission = useCallback(
@@ -414,6 +545,34 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     [password, resolved],
   );
 
+  const answerQuestion = useCallback(
+    async (requestId: string, answers: Array<Array<string>>) => {
+      const currentSessionId = sessionIdRef.current;
+      if (!resolved.ok || !currentSessionId) return;
+      const connection = { baseUrl: resolved.baseUrl, password };
+      await replyToQuestion(connection, currentSessionId, requestId, answers);
+      setStreamState((prev) => ({
+        ...prev,
+        pendingQuestions: prev.pendingQuestions.filter((q) => q.id !== requestId),
+      }));
+    },
+    [password, resolved],
+  );
+
+  const dismissQuestion = useCallback(
+    async (requestId: string) => {
+      const currentSessionId = sessionIdRef.current;
+      if (!resolved.ok || !currentSessionId) return;
+      const connection = { baseUrl: resolved.baseUrl, password };
+      await rejectQuestion(connection, currentSessionId, requestId);
+      setStreamState((prev) => ({
+        ...prev,
+        pendingQuestions: prev.pendingQuestions.filter((q) => q.id !== requestId),
+      }));
+    },
+    [password, resolved],
+  );
+
   const value: PlaygroundContextValue = {
     connectionStatus,
     connectionError,
@@ -425,12 +584,18 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     selectedModel: opencodeModel,
     setSelectedModel,
     sessionId,
+    sessions,
+    sessionsLoading,
     messages,
+    savedMessageIds,
+    markMessageSaved,
     isStreaming: isPromptBusy(streamState.isStreaming, isPromptInFlight),
     streamingText: streamState.streamingText,
     activeToolStatus: streamState.activeToolStatus,
+    activeToolEvents: streamState.toolEvents,
     streamError: streamState.error,
     pendingPermissions: streamState.pendingPermissions,
+    pendingQuestions: streamState.pendingQuestions,
     draftMode,
     draftCode,
     draftQuestion,
@@ -439,15 +604,20 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     setDraftQuestion,
     openSnippetInPlayground,
     checkConnection,
+    refreshSessions,
+    switchSession,
     sendPrompt,
     cancelActivePrompt,
     newSession,
     answerPermission,
+    answerQuestion,
+    dismissQuestion,
   };
 
   return <PlaygroundContext.Provider value={value}>{children}</PlaygroundContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function usePlayground(): PlaygroundContextValue {
   const ctx = useContext(PlaygroundContext);
   if (!ctx) throw new Error('usePlayground must be used inside PlaygroundProvider');

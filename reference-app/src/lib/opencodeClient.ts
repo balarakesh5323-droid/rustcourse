@@ -3,6 +3,8 @@ import {
   type OpencodeClient,
   type Part,
   type PermissionV2Request,
+  type QuestionV2Info,
+  type QuestionV2Request,
   type SessionMessage,
 } from '@opencode-ai/sdk/v2/client';
 import { buildBasicAuthHeader } from './opencodeConfig.ts';
@@ -36,6 +38,20 @@ export interface PendingPermission {
   always: string[];
 }
 
+export interface PendingQuestion {
+  id: string;
+  sessionID: string;
+  questions: QuestionV2Info[];
+}
+
+export interface OpencodeSessionSummary {
+  id: string;
+  createdAt: string;
+  updatedAt: string;
+  agent?: string;
+  modelLabel?: string;
+}
+
 export interface PlaygroundMessage {
   id: string;
   role: 'user' | 'assistant';
@@ -43,6 +59,7 @@ export interface PlaygroundMessage {
   mode?: PlaygroundMode;
   code?: string;
   question?: string;
+  toolsUsed?: string[];
   createdAt: string;
   error?: string;
 }
@@ -54,7 +71,9 @@ export interface StreamEventState {
   partOrder: string[];
   userMessageIds: Record<string, true>;
   pendingPermissions: PendingPermission[];
+  pendingQuestions: PendingQuestion[];
   activeToolStatus: string | null;
+  toolEvents: string[];
   error: string | null;
 }
 
@@ -72,6 +91,21 @@ export function mergePendingPermissions(
   return additions.length > 0 ? [...existing, ...additions] : existing;
 }
 
+export function mergePendingQuestions(
+  existing: PendingQuestion[],
+  polled: PendingQuestion[],
+): PendingQuestion[] {
+  if (polled.length === 0) return existing;
+  const seen = new Set(existing.map((item) => item.id));
+  const additions = polled.filter((item) => !seen.has(item.id));
+  return additions.length > 0 ? [...existing, ...additions] : existing;
+}
+
+function appendToolEvent(existing: string[], entry: string): string[] {
+  if (!entry) return existing;
+  if (existing[existing.length - 1] === entry) return existing;
+  return [...existing, entry];
+}
 export function formatPermissionMetadata(
   metadata: Record<string, unknown>,
 ): Array<{ key: string; value: string }> {
@@ -97,7 +131,9 @@ export function createInitialStreamState(isStreaming = false): StreamEventState 
     partOrder: [],
     userMessageIds: {},
     pendingPermissions: [],
+    pendingQuestions: [],
     activeToolStatus: null,
+    toolEvents: [],
     error: null,
   };
 }
@@ -304,20 +340,24 @@ export function reduceStreamEvent(
 
     case 'session.next.tool.called': {
       const tool = typeof props.tool === 'string' ? props.tool : 'tool';
+      const summary = formatToolInputSummary(tool, props.input);
       return {
         ...state,
         isStreaming: true,
-        activeToolStatus: formatToolInputSummary(tool, props.input),
+        activeToolStatus: summary,
+        toolEvents: appendToolEvent(state.toolEvents, summary),
       };
     }
 
     case 'session.next.shell.started': {
       const command = typeof props.command === 'string' ? props.command : 'shell command';
       const compact = command.length > 80 ? `${command.slice(0, 77)}...` : command;
+      const summary = `Running shell: ${compact}`;
       return {
         ...state,
         isStreaming: true,
-        activeToolStatus: `Running shell: ${compact}`,
+        activeToolStatus: summary,
+        toolEvents: appendToolEvent(state.toolEvents, summary),
       };
     }
 
@@ -372,6 +412,37 @@ export function reduceStreamEvent(
       return {
         ...state,
         pendingPermissions: state.pendingPermissions.filter((item) => item.id !== requestID),
+      };
+    }
+
+    case 'question.asked':
+    case 'question.v2.asked': {
+      const id = typeof props.id === 'string' ? props.id : undefined;
+      const rawQuestions = Array.isArray(props.questions) ? (props.questions as QuestionV2Info[]) : [];
+      if (!id || rawQuestions.length === 0) return state;
+      if (state.pendingQuestions.some((item) => item.id === id)) return state;
+      return {
+        ...state,
+        pendingQuestions: [
+          ...state.pendingQuestions,
+          {
+            id,
+            sessionID: eventSessionId ?? activeSessionId,
+            questions: rawQuestions,
+          },
+        ],
+      };
+    }
+
+    case 'question.replied':
+    case 'question.v2.replied':
+    case 'question.rejected':
+    case 'question.v2.rejected': {
+      const requestID = typeof props.requestID === 'string' ? props.requestID : undefined;
+      if (!requestID) return state;
+      return {
+        ...state,
+        pendingQuestions: state.pendingQuestions.filter((item) => item.id !== requestID),
       };
     }
 
@@ -488,6 +559,27 @@ export async function createOpencodeSession(connection: OpencodeClientConnection
   return result.data.data.id;
 }
 
+export async function fetchOpencodeSessions(
+  connection: OpencodeClientConnection,
+  limit = 20,
+): Promise<OpencodeSessionSummary[]> {
+  const client = createConfiguredClient(connection);
+  const result = await client.v2.session.list({ limit, order: 'desc' });
+  if (result.error || !result.data?.data) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+
+  return [...result.data.data]
+    .sort((a, b) => (b.time?.updated ?? b.time?.created ?? 0) - (a.time?.updated ?? a.time?.created ?? 0))
+    .map((s) => ({
+      id: s.id,
+      createdAt: s.time?.created ? new Date(s.time.created).toISOString() : new Date().toISOString(),
+      updatedAt: s.time?.updated ? new Date(s.time.updated).toISOString() : new Date().toISOString(),
+      ...(s.agent ? { agent: s.agent } : {}),
+      ...(s.model ? { modelLabel: `${s.model.providerID}/${s.model.id}` } : {}),
+    }));
+}
+
 function mapV2Message(entry: SessionMessage): PlaygroundMessage | null {
   const createdAtMs = entry.time?.created;
   const createdAt = createdAtMs ? new Date(createdAtMs).toISOString() : new Date().toISOString();
@@ -509,12 +601,16 @@ function mapV2Message(entry: SessionMessage): PlaygroundMessage | null {
       .map((part) => part.text)
       .join('\n')
       .trim();
+    const toolsUsed = entry.content
+      .filter((part): part is Extract<typeof part, { type: 'tool' }> => part.type === 'tool')
+      .map((part) => part.name);
     const error = extractAssistantError(entry);
     if (!text && !error) return null;
     return {
       id: entry.id,
       role: 'assistant',
       text,
+      ...(toolsUsed.length > 0 ? { toolsUsed } : {}),
       ...(error ? { error } : {}),
       createdAt,
     };
@@ -647,7 +743,7 @@ export async function sendSessionPrompt(
     pollIntervalMs?: number;
     settledPromise?: Promise<void>;
   },
-): Promise<{ text: string; messageId?: string; error?: string }> {
+): Promise<{ text: string; messageId?: string; toolsUsed?: string[]; error?: string }> {
   const client = createConfiguredClient(connection);
   const reqOpts = params.signal ? { signal: params.signal } : undefined;
 
@@ -713,6 +809,7 @@ export async function sendSessionPrompt(
   return {
     text: lastAssistant?.text ?? '',
     messageId: lastAssistant?.id,
+    ...(lastAssistant?.toolsUsed ? { toolsUsed: lastAssistant.toolsUsed } : {}),
     ...(lastAssistant?.error ? { error: lastAssistant.error } : {}),
   };
 }
@@ -749,6 +846,51 @@ export async function replyToPermission(
 ): Promise<void> {
   const client = createConfiguredClient(connection);
   const result = await client.v2.session.permission.reply({ sessionID, requestID, reply });
+  if (result.error) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+}
+
+export async function fetchPendingQuestions(
+  connection: OpencodeClientConnection,
+  sessionID: string,
+): Promise<PendingQuestion[]> {
+  const client = createConfiguredClient(connection);
+  const result = await client.v2.session.question.list({ sessionID });
+  if (result.error || !result.data?.data) {
+    return [];
+  }
+  return result.data.data.map((item: QuestionV2Request) => ({
+    id: item.id,
+    sessionID: item.sessionID,
+    questions: item.questions,
+  }));
+}
+
+export async function replyToQuestion(
+  connection: OpencodeClientConnection,
+  sessionID: string,
+  requestID: string,
+  answers: Array<Array<string>>,
+): Promise<void> {
+  const client = createConfiguredClient(connection);
+  const result = await client.v2.session.question.reply({
+    sessionID,
+    requestID,
+    questionV2Reply: { answers },
+  });
+  if (result.error) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+}
+
+export async function rejectQuestion(
+  connection: OpencodeClientConnection,
+  sessionID: string,
+  requestID: string,
+): Promise<void> {
+  const client = createConfiguredClient(connection);
+  const result = await client.v2.session.question.reject({ sessionID, requestID });
   if (result.error) {
     throw new Error(formatSdkError(result.error, result.response?.status));
   }

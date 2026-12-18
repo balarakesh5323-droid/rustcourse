@@ -4,7 +4,11 @@ import {
   AlertCircle,
   BookmarkPlus,
   Check,
+  ChevronDown,
+  ChevronRight,
   Copy,
+  HelpCircle,
+  History,
   KeyRound,
   Loader2,
   PlugZap,
@@ -15,15 +19,15 @@ import {
   ShieldAlert,
   Sparkles,
   Square,
+  Wrench,
 } from 'lucide-react';
 import { CodeBlock } from '@/components/code/CodeBlock';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Badge } from '@/components/ui/Badge';
 import { usePlayground } from '@/context/PlaygroundContext';
 import { useVault } from '@/context/VaultContext';
-import {
-  formatPermissionMetadata,
-} from '@/lib/opencodeClient';
+import { copyToClipboard } from '@/lib/clipboard';
+import { formatPermissionMetadata, type PendingQuestion } from '@/lib/opencodeClient';
 import {
   canSubmitPlaygroundInput,
   getPlaygroundPreset,
@@ -97,6 +101,190 @@ function StatusPill({
   );
 }
 
+function QuestionPromptCard({
+  pending,
+  onSubmit,
+  onDismiss,
+}: {
+  pending: PendingQuestion;
+  onSubmit: (requestId: string, answers: Array<Array<string>>) => Promise<void>;
+  onDismiss: (requestId: string) => Promise<void>;
+}) {
+  const [selectedByIdx, setSelectedByIdx] = useState<Record<number, string[]>>({});
+  const [customByIdx, setCustomByIdx] = useState<Record<number, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const toggleChoice = (qIdx: number, label: string, multiple?: boolean) => {
+    setSelectedByIdx((prev) => {
+      const current = prev[qIdx] ?? [];
+      if (multiple) {
+        return {
+          ...prev,
+          [qIdx]: current.includes(label) ? current.filter((x) => x !== label) : [...current, label],
+        };
+      }
+      return {
+        ...prev,
+        [qIdx]: current.includes(label) ? [] : [label],
+      };
+    });
+  };
+
+  const handleAnswer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const answers = pending.questions.map((_, idx) => {
+      const selected = selectedByIdx[idx] ?? [];
+      const custom = (customByIdx[idx] ?? '').trim();
+      return custom ? [...selected, custom] : selected;
+    });
+    if (answers.some((arr) => arr.length === 0)) {
+      setError('Please select or type an answer for each question.');
+      return;
+    }
+
+    setBusy(true);
+    setError(null);
+    try {
+      await onSubmit(pending.id, answers);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to submit answer.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleReject = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onDismiss(pending.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to dismiss question.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form
+      onSubmit={(e) => void handleAnswer(e)}
+      className="space-y-3 rounded-xl border border-sky-500/40 bg-sky-500/10 p-4 text-xs"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 font-semibold text-sky-800 dark:text-sky-200">
+          <HelpCircle className="h-4 w-4" />
+          OpenCode is asking for clarification
+        </div>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void handleReject()}
+          className="rounded-lg border border-slate-300 px-2.5 py-1 font-medium text-slate-600 hover:border-rose-400 hover:text-rose-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"
+        >
+          Dismiss
+        </button>
+      </div>
+
+      <div className="space-y-3">
+        {pending.questions.map((q, qIdx) => {
+          const selected = selectedByIdx[qIdx] ?? [];
+          return (
+            <div
+              key={`${pending.id}-q-${qIdx}`}
+              className="space-y-2 rounded-lg border border-sky-500/20 bg-white/80 p-3 dark:bg-slate-900/70"
+            >
+              <div className="font-semibold text-slate-800 dark:text-slate-100">
+                {q.header ? <span className="mr-2 text-sky-600 dark:text-sky-300">[{q.header}]</span> : null}
+                {q.question}
+              </div>
+
+              {q.options.length > 0 ? (
+                <div className="grid gap-1.5 sm:grid-cols-2">
+                  {q.options.map((opt) => {
+                    const active = selected.includes(opt.label);
+                    return (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => toggleChoice(qIdx, opt.label, q.multiple)}
+                        className={`rounded-lg border p-2 text-left transition ${
+                          active
+                            ? 'border-sky-500 bg-sky-500/15 text-sky-900 dark:text-sky-100'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-sky-500/40 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300'
+                        }`}
+                      >
+                        <div className="font-medium">{opt.label}</div>
+                        {opt.description ? (
+                          <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            {opt.description}
+                          </div>
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              {q.custom !== false ? (
+                <input
+                  type="text"
+                  value={customByIdx[qIdx] ?? ''}
+                  onChange={(e) => setCustomByIdx((prev) => ({ ...prev, [qIdx]: e.target.value }))}
+                  placeholder="Optional custom answer..."
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs outline-none focus:border-sky-500 dark:border-slate-700 dark:bg-slate-950"
+                />
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+
+      {error ? <p className="text-rose-500">{error}</p> : null}
+
+      <div className="flex justify-end">
+        <button
+          type="submit"
+          disabled={busy}
+          className="rounded-lg bg-sky-600 px-3.5 py-1.5 font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+        >
+          {busy ? 'Sending...' : 'Submit Answer'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function ToolsUsedSection({ tools }: { tools: string[] }) {
+  const [open, setOpen] = useState(false);
+  if (tools.length === 0) return null;
+
+  return (
+    <div className="mb-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-900/60">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="flex w-full items-center justify-between text-left font-medium text-slate-600 dark:text-slate-300"
+      >
+        <span className="inline-flex items-center gap-1.5">
+          <Wrench className="h-3.5 w-3.5 text-orange-500" />
+          Tools used ({tools.length})
+        </span>
+        {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+      </button>
+      {open ? (
+        <ul className="mt-2 space-y-1 border-t border-slate-200 pt-2 font-mono text-[11px] text-slate-600 dark:border-slate-800 dark:text-slate-400">
+          {tools.map((tool, idx) => (
+            <li key={`${idx}-${tool}`} className="break-all">
+              • {tool}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
 export function PlaygroundPage() {
   const { pkm, updatePreferences, upsertNote } = useVault();
   const {
@@ -110,12 +298,18 @@ export function PlaygroundPage() {
     selectedModel,
     setSelectedModel,
     sessionId,
+    sessions,
+    sessionsLoading,
     messages,
+    savedMessageIds,
+    markMessageSaved,
     isStreaming,
     streamingText,
     activeToolStatus,
+    activeToolEvents,
     streamError,
     pendingPermissions,
+    pendingQuestions,
     draftMode: mode,
     draftCode: code,
     draftQuestion: question,
@@ -123,17 +317,21 @@ export function PlaygroundPage() {
     setDraftCode: setCode,
     setDraftQuestion: setQuestion,
     checkConnection,
+    refreshSessions,
+    switchSession,
     sendPrompt,
     cancelActivePrompt,
     newSession,
     answerPermission,
+    answerQuestion,
+    dismissQuestion,
   } = usePlayground();
 
   const [showConnectionSettings, setShowConnectionSettings] = useState(false);
+  const [showSessionsDrawer, setShowSessionsDrawer] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
-  const [savedMessageIds, setSavedMessageIds] = useState<Record<string, boolean>>({});
   const [busyPermissionId, setBusyPermissionId] = useState<string | null>(null);
-  const [permissionError, setPermissionError] = useState<string | null>(null);
+  const [permissionError, setPermissionError] = useState<{ requestId: string; message: string } | null>(null);
 
   const activePreset = useMemo(() => getPlaygroundPreset(mode), [mode]);
   const canSubmit = canSubmitPlaygroundInput(mode, code, question) && !isStreaming && Boolean(resolvedBaseUrl);
@@ -144,13 +342,12 @@ export function PlaygroundPage() {
   const devServeCommand = 'opencode serve';
 
   const handleCopyCommand = async (cmd: string) => {
-    try {
-      await navigator.clipboard?.writeText(cmd);
-      setCopiedCmd(cmd);
-      window.setTimeout(() => setCopiedCmd(null), 1800);
-    } catch {
-      // Ignore clipboard failure in restricted contexts
-    }
+    const ok = await copyToClipboard(cmd);
+    if (!ok) return;
+    setCopiedCmd(cmd);
+    window.setTimeout(() => {
+      setCopiedCmd((prev) => (prev === cmd ? null : prev));
+    }, 1800);
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -173,20 +370,21 @@ export function PlaygroundPage() {
     }
   };
 
-  const handleSaveToNotes = (msgId: string, body: string) => {
+  const handleSaveToNotes = (msgId: string, body: string, msgMode?: PlaygroundMode) => {
     const firstLine = body
       .split('\n')
       .map((line) => line.replace(/^#+\s*/, '').trim())
       .find(Boolean);
     const title = firstLine ? firstLine.slice(0, 72) : 'OpenCode Playground Explanation';
+    const noteMode = msgMode ?? mode;
     upsertNote({
       title,
       body,
       targetType: 'general',
       targetId: 'general',
-      tags: ['playground', mode],
+      tags: ['playground', noteMode],
     });
-    setSavedMessageIds((prev) => ({ ...prev, [msgId]: true }));
+    markMessageSaved(msgId);
   };
 
   const handlePermissionDecision = async (requestId: string, reply: 'once' | 'always' | 'reject') => {
@@ -195,7 +393,10 @@ export function PlaygroundPage() {
     try {
       await answerPermission(requestId, reply);
     } catch (err) {
-      setPermissionError(err instanceof Error ? err.message : 'Failed to send permission reply.');
+      setPermissionError({
+        requestId,
+        message: err instanceof Error ? err.message : 'Failed to send permission reply.',
+      });
     } finally {
       setBusyPermissionId(null);
     }
@@ -250,6 +451,23 @@ export function PlaygroundPage() {
 
           <button
             type="button"
+            onClick={() => {
+              const next = !showSessionsDrawer;
+              setShowSessionsDrawer(next);
+              if (next) void refreshSessions();
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
+              showSessionsDrawer
+                ? 'border-orange-500 bg-orange-500/15 text-orange-600 dark:text-orange-300'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-orange-500/50 dark:border-slate-700 dark:bg-[#0f1523] dark:text-slate-200'
+            }`}
+          >
+            <History className="h-3.5 w-3.5" />
+            Sessions{sessions.length > 0 ? ` (${sessions.length})` : ''}
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowConnectionSettings((prev) => !prev)}
             className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               showConnectionSettings
@@ -284,6 +502,62 @@ export function PlaygroundPage() {
         </div>
       </div>
 
+      {/* Collapsible Past Sessions Switcher */}
+      {showSessionsDrawer ? (
+        <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-[#0f1523]">
+          <div className="flex items-center justify-between">
+            <div className="font-semibold text-slate-800 dark:text-slate-100">
+              Recent OpenCode Sessions
+            </div>
+            <button
+              type="button"
+              onClick={() => void refreshSessions()}
+              disabled={sessionsLoading}
+              className="inline-flex items-center gap-1 rounded border border-slate-200 px-2 py-1 text-[11px] text-slate-600 hover:border-orange-500/50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300"
+            >
+              <RefreshCw className={`h-3 w-3 ${sessionsLoading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+
+          {sessions.length === 0 ? (
+            <p className="text-slate-500 dark:text-slate-400">
+              {sessionsLoading ? 'Loading sessions...' : 'No saved sessions found on the server yet.'}
+            </p>
+          ) : (
+            <div className="grid max-h-56 gap-2 overflow-y-auto sm:grid-cols-2">
+              {sessions.map((sess) => {
+                const isActive = sess.id === sessionId;
+                return (
+                  <button
+                    key={sess.id}
+                    type="button"
+                    onClick={() => {
+                      void switchSession(sess.id);
+                      setShowSessionsDrawer(false);
+                    }}
+                    className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left transition ${
+                      isActive
+                        ? 'border-orange-500 bg-orange-500/12 text-orange-700 dark:text-orange-200'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-orange-500/50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="truncate font-mono text-[11px] font-semibold">{sess.id}</div>
+                      <div className="mt-0.5 truncate text-[10px] text-slate-500 dark:text-slate-400">
+                        Updated {new Date(sess.updatedAt).toLocaleString()}
+                        {sess.modelLabel ? ` • ${sess.modelLabel}` : ''}
+                      </div>
+                    </div>
+                    {isActive ? <Badge variant="accent">Active</Badge> : null}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : null}
+
       {/* Collapsible Connection & Model Panel */}
       {showConnectionSettings ? (
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 text-xs dark:border-slate-800 dark:bg-[#0f1523]">
@@ -299,8 +573,8 @@ export function PlaygroundPage() {
                 }
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 dark:border-slate-700 dark:bg-slate-900"
               >
-                <option value="auto">Auto ({isDevServer ? 'Vite Proxy' : 'Direct URL'})</option>
-                <option value="proxy">Vite Proxy (/api/opencode)</option>
+                <option value="auto">Auto ({isDevServer ? 'Same-Origin Proxy' : 'Direct URL'})</option>
+                <option value="proxy">Same-Origin Proxy (/api/opencode)</option>
                 <option value="direct">Direct Server URL</option>
               </select>
             </label>
@@ -391,7 +665,7 @@ export function PlaygroundPage() {
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {[
               {
-                label: 'Vite dev proxy (/api/opencode)',
+                label: 'Same-origin proxy (/api/opencode)',
                 cmd: devServeCommand,
               },
               {
@@ -543,6 +817,8 @@ export function PlaygroundPage() {
         <section className="space-y-3">
           {pendingPermissions.map((perm) => {
             const busy = busyPermissionId === perm.id;
+            const metaEntries = formatPermissionMetadata(perm.metadata);
+            const scopedError = permissionError?.requestId === perm.id ? permissionError.message : null;
             return (
               <div
                 key={perm.id}
@@ -556,9 +832,9 @@ export function PlaygroundPage() {
                     </div>
                     {perm.patterns.length > 0 ? (
                       <div className="flex flex-wrap gap-1.5 pt-1">
-                        {perm.patterns.map((pattern) => (
+                        {perm.patterns.map((pattern, idx) => (
                           <code
-                            key={pattern}
+                            key={`${perm.id}-${idx}`}
                             className="rounded bg-white/80 px-2 py-0.5 font-mono text-[11px] text-slate-800 dark:bg-slate-900 dark:text-slate-200"
                           >
                             {pattern}
@@ -566,20 +842,16 @@ export function PlaygroundPage() {
                         ))}
                       </div>
                     ) : null}
-                    {(() => {
-                      const metaEntries = formatPermissionMetadata(perm.metadata);
-                      if (metaEntries.length === 0) return null;
-                      return (
-                        <div className="mt-1.5 space-y-1 rounded-lg border border-amber-500/20 bg-white/70 p-2 font-mono text-[11px] text-slate-700 dark:bg-slate-900/80 dark:text-slate-300">
-                          {metaEntries.map((entry) => (
-                            <div key={entry.key} className="break-all">
-                              <span className="font-semibold text-slate-500 dark:text-slate-400">{entry.key}:</span>{' '}
-                              {entry.value}
-                            </div>
-                          ))}
-                        </div>
-                      );
-                    })()}
+                    {metaEntries.length > 0 ? (
+                      <div className="mt-1.5 space-y-1 rounded-lg border border-amber-500/20 bg-white/70 p-2 font-mono text-[11px] text-slate-700 dark:bg-slate-900/80 dark:text-slate-300">
+                        {metaEntries.map((entry) => (
+                          <div key={entry.key} className="break-all">
+                            <span className="font-semibold text-slate-500 dark:text-slate-400">{entry.key}:</span>{' '}
+                            {entry.value}
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
 
                   <div className="flex flex-wrap gap-2">
@@ -609,10 +881,24 @@ export function PlaygroundPage() {
                     </button>
                   </div>
                 </div>
-                {permissionError ? <p className="mt-2 text-rose-500">{permissionError}</p> : null}
+                {scopedError ? <p className="mt-2 text-rose-500">{scopedError}</p> : null}
               </div>
             );
           })}
+        </section>
+      ) : null}
+
+      {/* Inline Interactive Questions */}
+      {pendingQuestions.length > 0 ? (
+        <section className="space-y-3">
+          {pendingQuestions.map((pq) => (
+            <QuestionPromptCard
+              key={pq.id}
+              pending={pq}
+              onSubmit={answerQuestion}
+              onDismiss={dismissQuestion}
+            />
+          ))}
         </section>
       ) : null}
 
@@ -688,7 +974,7 @@ export function PlaygroundPage() {
                   {msg.text ? (
                     <button
                       type="button"
-                      onClick={() => handleSaveToNotes(msg.id, msg.text)}
+                      onClick={() => handleSaveToNotes(msg.id, msg.text, msg.mode)}
                       disabled={isSaved}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:border-orange-500/50 disabled:text-emerald-500 dark:border-slate-700 dark:text-slate-300"
                     >
@@ -704,6 +990,8 @@ export function PlaygroundPage() {
                     </button>
                   ) : null}
                 </div>
+
+                {msg.toolsUsed && msg.toolsUsed.length > 0 ? <ToolsUsedSection tools={msg.toolsUsed} /> : null}
 
                 {msg.error ? (
                   <div className="mb-3 flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300">
@@ -723,6 +1011,7 @@ export function PlaygroundPage() {
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 OpenCode is responding...
               </div>
+              {activeToolEvents.length > 0 ? <ToolsUsedSection tools={activeToolEvents} /> : null}
               {streamError ? (
                 <div className="mb-3 rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
                   {streamError}

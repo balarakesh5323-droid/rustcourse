@@ -315,17 +315,56 @@ test('reduceStreamEvent queues permission.asked, clears on permission.replied, a
   );
   assert.equal(finalStepEnded.isStreaming, false);
   assert.equal(finalStepEnded.activeToolStatus, null);
+  assert.equal(finalStepEnded.toolEvents.length, 1);
+
+  // Question asked / replied / rejected
+  const qAsked = reduceStreamEvent(
+    createInitialStreamState(true),
+    {
+      type: 'question.v2.asked',
+      data: {
+        id: 'q-1',
+        sessionID: 'sess-q',
+        questions: [
+          {
+            header: 'Rust Edition',
+            question: 'Which Rust edition do you want?',
+            options: [{ label: '2024', description: 'Latest edition' }],
+          },
+        ],
+      },
+    },
+    'sess-q',
+  );
+  assert.equal(qAsked.pendingQuestions.length, 1);
+  assert.equal(qAsked.pendingQuestions[0]?.id, 'q-1');
+  assert.equal(qAsked.pendingQuestions[0]?.questions[0]?.header, 'Rust Edition');
+
+  const qReplied = reduceStreamEvent(
+    qAsked,
+    {
+      type: 'question.v2.replied',
+      data: { sessionID: 'sess-q', requestID: 'q-1', answers: [['2024']] },
+    },
+    'sess-q',
+  );
+  assert.equal(qReplied.pendingQuestions.length, 0);
 });
 
 import {
   checkOpencodeHealth,
   createConfiguredClient,
   createOpencodeSession,
+  fetchOpencodeSessions,
+  fetchPendingQuestions,
   fetchSessionMessages,
   formatPermissionMetadata,
   isPromptBusy,
   mergePendingPermissions,
+  mergePendingQuestions,
+  rejectQuestion,
   replyToPermission,
+  replyToQuestion,
   sendSessionPrompt,
   subscribeSessionEvents,
 } from '../src/lib/opencodeClient.ts';
@@ -604,6 +643,87 @@ test('subscribeSessionEvents connects directly to /api/event without probing /ap
     assert.equal(seenUrls.some((u) => u.endsWith('/api/session/sess-404/event')), false);
     assert.ok(seenUrls.some((u) => u.endsWith('/api/event')));
     assert.equal(received.length, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('fetchOpencodeSessions, fetchPendingQuestions, replyToQuestion, and rejectQuestion use v2 /api endpoints', async () => {
+  const seen = [];
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    const method = input instanceof Request ? input.method : 'GET';
+    seen.push(`${method} ${new URL(url).pathname}`);
+
+    if (url.includes('/api/session?') || url.endsWith('/api/session')) {
+      return new Response(
+        JSON.stringify({
+          data: [
+            { id: 'sess-old', time: { created: 1000, updated: 1500 }, agent: 'build' },
+            { id: 'sess-new', time: { created: 2000, updated: 3000 }, model: { providerID: 'openai', id: 'gpt-5' } },
+          ],
+          cursor: {},
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (url.endsWith('/api/session/sess-new/question') && method === 'GET') {
+      return new Response(
+        JSON.stringify({
+          data: [
+            {
+              id: 'q-99',
+              sessionID: 'sess-new',
+              questions: [
+                {
+                  header: 'Scope',
+                  question: 'Explain borrow checker only?',
+                  options: [{ label: 'Yes', description: 'Focus on ownership' }],
+                },
+              ],
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (url.endsWith('/api/session/sess-new/question/q-99/reply') && method === 'POST') {
+      const body = input instanceof Request ? await input.text() : '';
+      assert.deepEqual(JSON.parse(body), { answers: [['Yes']] });
+      return new Response(JSON.stringify({ data: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.endsWith('/api/session/sess-new/question/q-99/reject') && method === 'POST') {
+      return new Response(JSON.stringify({ data: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response('Not Found', { status: 404 });
+  };
+
+  try {
+    const sessions = await fetchOpencodeSessions({ baseUrl: 'http://127.0.0.1:4096' });
+    assert.deepEqual(
+      sessions.map((s) => s.id),
+      ['sess-new', 'sess-old'],
+    );
+    assert.equal(sessions[0]?.modelLabel, 'openai/gpt-5');
+
+    const questions = await fetchPendingQuestions({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-new');
+    assert.equal(questions.length, 1);
+    assert.equal(questions[0]?.id, 'q-99');
+
+    const merged = mergePendingQuestions(questions, questions);
+    assert.equal(merged.length, 1);
+
+    await replyToQuestion({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-new', 'q-99', [['Yes']]);
+    await rejectQuestion({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-new', 'q-99');
+    assert.ok(seen.includes('POST /api/session/sess-new/question/q-99/reply'));
+    assert.ok(seen.includes('POST /api/session/sess-new/question/q-99/reject'));
   } finally {
     globalThis.fetch = previousFetch;
   }

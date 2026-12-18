@@ -608,7 +608,7 @@ export function SettingsPage() {
                 className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
               >
                 <option value="auto">Auto (Vite proxy in dev, Direct in build)</option>
-                <option value="proxy">Vite Proxy (/api/opencode)</option>
+                <option value="proxy">Same-Origin Proxy (/api/opencode)</option>
                 <option value="direct">Direct Server URL</option>
               </select>
             </label>

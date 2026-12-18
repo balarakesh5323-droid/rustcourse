@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Clock, Search, Sparkles, X } from 'lucide-react';
 import { HighlightText } from '@/components/ui/HighlightText';
+import { usePlayground } from '@/context/PlaygroundContext';
 import { useVault } from '@/context/VaultContext';
 
 const SUGGESTED_QUERIES = [
@@ -17,6 +18,7 @@ const SUGGESTED_QUERIES = [
 
 export function CommandPalette() {
   const { isCommandOpen, setCommandOpen, searchIndex, pkm, recordSearchQuery } = useVault();
+  const { openSnippetInPlayground } = usePlayground();
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,6 +45,16 @@ export function CommandPalette() {
     if (q && q.trim()) recordSearchQuery(q.trim());
     setCommandOpen(false);
     navigate(url);
+  };
+
+  const askPlayground = (questionText = '') => {
+    openSnippetInPlayground({
+      code: '',
+      mode: 'freeform',
+      question: questionText.trim(),
+    });
+    setCommandOpen(false);
+    navigate('/playground');
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -145,12 +157,40 @@ export function CommandPalette() {
                   ))}
                 </div>
               </div>
+
+              {pkm.preferences.enableOpencode ? (
+                <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => askPlayground('')}
+                    className="flex w-full items-center justify-between rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-left text-xs font-medium text-orange-700 transition hover:bg-orange-500/15 dark:text-orange-300"
+                  >
+                    <span className="flex items-center gap-2">
+                      <Sparkles className="h-4 w-4 text-orange-500" />
+                      Open AI Rust Playground (OpenCode)
+                    </span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ) : null}
             </div>
           ) : results.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
-              No matches for <span className="font-semibold text-slate-700 dark:text-slate-200">"{query}"</span>. Try
-              keywords like <code className="text-orange-500">Result</code>,{' '}
-              <code className="text-orange-500">FromRef</code>, or <code className="text-orange-500">Arc</code>.
+            <div className="space-y-4 p-8 text-center text-sm text-slate-500">
+              <p>
+                No matches for <span className="font-semibold text-slate-700 dark:text-slate-200">"{query}"</span>. Try
+                keywords like <code className="text-orange-500">Result</code>,{' '}
+                <code className="text-orange-500">FromRef</code>, or <code className="text-orange-500">Arc</code>.
+              </p>
+              {pkm.preferences.enableOpencode ? (
+                <button
+                  type="button"
+                  onClick={() => askPlayground(query)}
+                  className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white transition hover:bg-orange-600"
+                >
+                  <Sparkles className="h-3.5 w-3.5" />
+                  Ask OpenCode about "{query.trim()}"
+                </button>
+              ) : null}
             </div>
           ) : (
             <div className="space-y-1">
@@ -190,6 +230,19 @@ export function CommandPalette() {
                   </button>
                 );
               })}
+              {pkm.preferences.enableOpencode ? (
+                <button
+                  type="button"
+                  onClick={() => askPlayground(query)}
+                  className="mt-2 flex w-full items-center justify-between rounded-lg border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-left text-xs font-medium text-orange-700 transition hover:bg-orange-500/15 dark:text-orange-300"
+                >
+                  <span className="flex items-center gap-2">
+                    <Sparkles className="h-3.5 w-3.5 text-orange-500" />
+                    Ask OpenCode about "{query.trim()}"
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              ) : null}
             </div>
           )}
         </div>

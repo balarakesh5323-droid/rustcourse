@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, CheckCircle2, Search, XCircle } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AlertTriangle, ArrowLeft, CheckCircle2, Search, Sparkles, XCircle } from 'lucide-react';
 import { CodeBlock } from '@/components/code/CodeBlock';
 import { Badge } from '@/components/ui/Badge';
 import { InlineText } from '@/components/ui/InlineText';
+import { usePlayground } from '@/context/PlaygroundContext';
 import { useVault } from '@/context/VaultContext';
 
 export function ErrorsPage() {
   const { errorId } = useParams<{ errorId?: string }>();
-  const { content, recordRecentView } = useVault();
+  const { content, pkm, recordRecentView } = useVault();
+  const { openSnippetInPlayground } = usePlayground();
+  const navigate = useNavigate();
   const [filter, setFilter] = useState('');
 
   const active = errorId ? content.errors.find((e) => e.id === errorId) : undefined;
@@ -46,9 +49,28 @@ export function ErrorsPage() {
         </Link>
 
         <header className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0f1523]">
-          <div className="flex flex-wrap items-center gap-2">
-            {active.code ? <Badge variant="advanced">{active.code}</Badge> : null}
-            <Badge variant="accent">{active.diagnosticLabel}</Badge>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {active.code ? <Badge variant="advanced">{active.code}</Badge> : null}
+              <Badge variant="accent">{active.diagnosticLabel}</Badge>
+            </div>
+            {pkm.preferences.enableOpencode ? (
+              <button
+                type="button"
+                onClick={() => {
+                  openSnippetInPlayground({
+                    mode: 'debug-review',
+                    code: active.incorrectCode,
+                    question: `Explain ${active.code ? `${active.code} (${active.title})` : active.title} and how to fix this diagnostic:\n${active.representativeDiagnostic}`,
+                  });
+                  navigate('/playground');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-1.5 text-xs font-medium text-orange-600 transition hover:bg-orange-500/20 dark:text-orange-300"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Ask OpenCode
+              </button>
+            ) : null}
           </div>
           <h1 className="mt-2 text-2xl font-bold text-slate-900 dark:text-white"><InlineText text={active.title} /></h1>
           <div className="mt-4 grid gap-4 md:grid-cols-2">

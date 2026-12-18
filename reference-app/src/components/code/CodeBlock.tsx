@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { Check, Copy, FileCode2, Sparkles } from 'lucide-react';
 import { usePlayground } from '@/context/PlaygroundContext';
 import { useVault } from '@/context/VaultContext';
+import { copyToClipboard } from '@/lib/clipboard';
 import { highlightCode, normalizeLanguage } from '@/lib/shiki';
 
 interface CodeBlockProps {
@@ -39,30 +40,7 @@ export function CodeBlock({ code, language = 'rust', label, compact = false }: C
   }, [code, normalizedLang, theme]);
 
   const handleCopy = async () => {
-    let ok = false;
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(code);
-        ok = true;
-      } catch {
-        ok = false;
-      }
-    }
-    if (!ok) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = code;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch {
-        // Ignore fallback copy failure in restricted contexts
-      }
-    }
+    await copyToClipboard(code);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 2000);
   };

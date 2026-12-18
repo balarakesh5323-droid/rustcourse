@@ -51,6 +51,37 @@ export interface StreamEventState {
   error: string | null;
 }
 
+export function isPromptBusy(isStreaming: boolean, hasActiveRequest: boolean): boolean {
+  return isStreaming || hasActiveRequest;
+}
+
+export function mergePendingPermissions(
+  existing: PendingPermission[],
+  polled: PendingPermission[],
+): PendingPermission[] {
+  if (polled.length === 0) return existing;
+  const seen = new Set(existing.map((item) => item.id));
+  const additions = polled.filter((item) => !seen.has(item.id));
+  return additions.length > 0 ? [...existing, ...additions] : existing;
+}
+
+export function formatPermissionMetadata(
+  metadata: Record<string, unknown>,
+): Array<{ key: string; value: string }> {
+  const entries: Array<{ key: string; value: string }> = [];
+  for (const [key, raw] of Object.entries(metadata)) {
+    if (typeof raw === 'string') {
+      const trimmed = raw.trim();
+      if (trimmed) {
+        entries.push({ key, value: trimmed.length > 240 ? `${trimmed.slice(0, 237)}...` : trimmed });
+      }
+    } else if (typeof raw === 'number' || typeof raw === 'boolean') {
+      entries.push({ key, value: String(raw) });
+    }
+  }
+  return entries;
+}
+
 export function createInitialStreamState(isStreaming = false): StreamEventState {
   return {
     isStreaming,
@@ -257,21 +288,18 @@ export function reduceStreamEvent(
   }
 }
 
+function extractAssistantError(info: unknown): string | undefined {
+  if (!info || typeof info !== 'object') return undefined;
+  const record = info as { error?: unknown };
+  if (!record.error) return undefined;
+  return extractEventError(record.error);
+}
+
 export function createConfiguredClient(connection: OpencodeClientConnection): OpencodeClient {
   const authHeader = buildBasicAuthHeader(connection.password ?? '');
-  const customFetch: typeof fetch | undefined = authHeader
-    ? (input, init) => {
-        const headers = new Headers(init?.headers);
-        if (!headers.has('Authorization')) {
-          headers.set('Authorization', authHeader);
-        }
-        return fetch(input, { ...init, headers });
-      }
-    : undefined;
-
   return createOpencodeClient({
     baseUrl: connection.baseUrl,
-    ...(customFetch ? { fetch: customFetch } : {}),
+    ...(authHeader ? { headers: { Authorization: authHeader } } : {}),
   });
 }
 
@@ -372,15 +400,17 @@ export async function fetchSessionMessages(
   return result.data
     .map((entry) => {
       const text = extractTextFromParts(entry.parts);
+      const error = extractAssistantError(entry.info);
       const createdAtMs = entry.info.time?.created;
       return {
         id: entry.info.id,
         role: entry.info.role,
         text,
+        ...(error ? { error } : {}),
         createdAt: createdAtMs ? new Date(createdAtMs).toISOString() : new Date().toISOString(),
       } satisfies PlaygroundMessage;
     })
-    .filter((msg) => msg.text.length > 0);
+    .filter((msg) => msg.text.length > 0 || Boolean(msg.error));
 }
 
 export function parseModelSelection(modelKey: string): { providerID: string; modelID: string } | undefined {
@@ -402,7 +432,7 @@ export async function sendSessionPrompt(
     modelKey?: string;
     signal?: AbortSignal;
   },
-): Promise<{ text: string; messageId?: string }> {
+): Promise<{ text: string; messageId?: string; error?: string }> {
   const client = createConfiguredClient(connection);
   const model = params.modelKey ? parseModelSelection(params.modelKey) : undefined;
   const result = await client.session.prompt(
@@ -418,9 +448,11 @@ export async function sendSessionPrompt(
     throw new Error(formatSdkError(result.error, result.response?.status));
   }
 
+  const assistantError = extractAssistantError(result.data.info);
   return {
     text: extractTextFromParts(result.data.parts),
     messageId: result.data.info.id,
+    ...(assistantError ? { error: assistantError } : {}),
   };
 }
 
@@ -466,9 +498,11 @@ export async function subscribeSessionEvents(
   connection: OpencodeClientConnection,
   onEvent: (event: Event) => void,
   signal: AbortSignal,
+  onReady?: () => void,
 ): Promise<void> {
   const client = createConfiguredClient(connection);
   const subscription = await client.event.subscribe({}, { signal });
+  onReady?.();
   for await (const event of subscription.stream) {
     if (signal.aborted) break;
     onEvent(event);

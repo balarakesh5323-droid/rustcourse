@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertCircle,
   BookmarkPlus,
@@ -20,6 +21,9 @@ import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Badge } from '@/components/ui/Badge';
 import { usePlayground } from '@/context/PlaygroundContext';
 import { useVault } from '@/context/VaultContext';
+import {
+  formatPermissionMetadata,
+} from '@/lib/opencodeClient';
 import {
   canSubmitPlaygroundInput,
   getPlaygroundPreset,
@@ -192,6 +196,26 @@ export function PlaygroundPage() {
       setBusyPermissionId(null);
     }
   };
+
+  if (!pkm.preferences.enableOpencode) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-4 rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-[#0f1523]">
+        <div className="flex items-center gap-2 text-lg font-semibold text-slate-900 dark:text-white">
+          <Sparkles className="h-5 w-5 text-orange-500" />
+          AI Rust Playground is Hidden
+        </div>
+        <p className="text-sm text-slate-600 dark:text-slate-400">
+          OpenCode AI Playground is currently disabled in your RustVault preferences.
+        </p>
+        <Link
+          to="/settings"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-orange-500 px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600"
+        >
+          Enable in Settings
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -538,6 +562,20 @@ export function PlaygroundPage() {
                         ))}
                       </div>
                     ) : null}
+                    {(() => {
+                      const metaEntries = formatPermissionMetadata(perm.metadata);
+                      if (metaEntries.length === 0) return null;
+                      return (
+                        <div className="mt-1.5 space-y-1 rounded-lg border border-amber-500/20 bg-white/70 p-2 font-mono text-[11px] text-slate-700 dark:bg-slate-900/80 dark:text-slate-300">
+                          {metaEntries.map((entry) => (
+                            <div key={entry.key} className="break-all">
+                              <span className="font-semibold text-slate-500 dark:text-slate-400">{entry.key}:</span>{' '}
+                              {entry.value}
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div className="flex flex-wrap gap-2">

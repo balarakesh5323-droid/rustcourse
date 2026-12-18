@@ -215,3 +215,125 @@ test('reduceStreamEvent queues permission.asked, clears on permission.replied, a
   );
   assert.equal(sIdle.isStreaming, false);
 });
+
+import {
+  createConfiguredClient,
+  fetchSessionMessages,
+  formatPermissionMetadata,
+  isPromptBusy,
+  mergePendingPermissions,
+  sendSessionPrompt,
+} from '../src/lib/opencodeClient.ts';
+
+test('createConfiguredClient preserves Content-Type alongside Basic Authorization header', async () => {
+  const captured = [];
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input, init) => {
+    const req = input instanceof Request ? input : new Request(input, init);
+    captured.push({
+      contentType: req.headers.get('content-type'),
+      authorization: req.headers.get('authorization'),
+    });
+    return new Response(JSON.stringify({ id: 'sess-created' }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  try {
+    const client = createConfiguredClient({
+      baseUrl: 'http://localhost:4096',
+      password: 'secret',
+    });
+    await client.session.create({ title: 'RustVault Test' });
+    assert.equal(captured.length, 1);
+    assert.equal(captured[0]?.contentType, 'application/json');
+    assert.equal(captured[0]?.authorization, `Basic ${btoa('opencode:secret')}`);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('sendSessionPrompt and fetchSessionMessages surface AssistantMessage.error when parts are empty', async () => {
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (url.endsWith('/session/sess-1/message')) {
+      const method = input instanceof Request ? input.method : 'GET';
+      if (method === 'POST') {
+        return new Response(
+          JSON.stringify({
+            info: {
+              id: 'msg-err',
+              role: 'assistant',
+              error: { name: 'ProviderAuthError', data: { message: 'Missing provider API key' } },
+            },
+            parts: [],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response(
+        JSON.stringify([
+          {
+            info: {
+              id: 'msg-err',
+              role: 'assistant',
+              time: { created: 1700000000000 },
+              error: { name: 'ProviderAuthError', data: { message: 'Missing provider API key' } },
+            },
+            parts: [],
+          },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response('{}', { status: 404 });
+  };
+
+  try {
+    const promptRes = await sendSessionPrompt(
+      { baseUrl: 'http://localhost:4096' },
+      { sessionID: 'sess-1', promptText: 'Explain &' },
+    );
+    assert.equal(promptRes.error, 'Missing provider API key');
+
+    const history = await fetchSessionMessages({ baseUrl: 'http://localhost:4096' }, 'sess-1');
+    assert.equal(history.length, 1);
+    assert.equal(history[0]?.error, 'Missing provider API key');
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test('mergePendingPermissions deduplicates existing requests and isPromptBusy stays true while controller active', () => {
+  const existing = [
+    { id: 'perm-1', sessionID: 's1', permission: 'bash', patterns: ['cargo test'], metadata: {}, always: [] },
+  ];
+  const polled = [
+    { id: 'perm-1', sessionID: 's1', permission: 'bash', patterns: ['cargo test'], metadata: {}, always: [] },
+    { id: 'perm-2', sessionID: 's1', permission: 'edit', patterns: ['src/main.rs'], metadata: {}, always: [] },
+  ];
+  const merged = mergePendingPermissions(existing, polled);
+  assert.deepEqual(
+    merged.map((p) => p.id),
+    ['perm-1', 'perm-2'],
+  );
+
+  assert.equal(isPromptBusy(false, true), true);
+  assert.equal(isPromptBusy(true, false), true);
+  assert.equal(isPromptBusy(false, false), false);
+});
+
+test('formatPermissionMetadata extracts readable entries from permission metadata', () => {
+  const entries = formatPermissionMetadata({
+    command: 'cargo test --workspace',
+    cwd: '/repo',
+    nested: { ignored: true },
+    empty: '   ',
+  });
+  assert.deepEqual(entries, [
+    { key: 'command', value: 'cargo test --workspace' },
+    { key: 'cwd', value: '/repo' },
+  ]);
+});

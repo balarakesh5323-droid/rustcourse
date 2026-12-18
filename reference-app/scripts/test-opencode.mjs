@@ -323,8 +323,9 @@ test('createConfiguredClient preserves Content-Type alongside Basic Authorizatio
   }
 });
 
-test('checkOpencodeHealth uses /api/location and createOpencodeSession reads v2 response', async () => {
+test('checkOpencodeHealth uses /api/location and createOpencodeSession sends JSON object body', async () => {
   const seenUrls = [];
+  let createBody = '';
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
@@ -336,6 +337,7 @@ test('checkOpencodeHealth uses /api/location and createOpencodeSession reads v2 
       });
     }
     if (url.endsWith('/api/session')) {
+      createBody = input instanceof Request ? await input.text() : '';
       return new Response(JSON.stringify({ data: { id: 'sess-v2-1' } }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -349,6 +351,7 @@ test('checkOpencodeHealth uses /api/location and createOpencodeSession reads v2 
     assert.equal(health.status, 'connected');
     const sessionId = await createOpencodeSession({ baseUrl: 'http://127.0.0.1:4096' });
     assert.equal(sessionId, 'sess-v2-1');
+    assert.deepEqual(JSON.parse(createBody), {});
     assert.ok(seenUrls.some((u) => u.endsWith('/api/location')));
     assert.ok(seenUrls.some((u) => u.endsWith('/api/session')));
   } finally {

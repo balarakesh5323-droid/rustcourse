@@ -406,7 +406,11 @@ export async function fetchOpencodeModels(connection: OpencodeClientConnection):
 
 export async function createOpencodeSession(connection: OpencodeClientConnection): Promise<string> {
   const client = createConfiguredClient(connection);
-  const result = await client.v2.session.create({});
+  // SDK v2 buildClientParams omits `body` when all body keys are undefined; pass `{ body: {} }` so POST /api/session receives `{}`.
+  const result = await client.v2.session.create(
+    {},
+    { body: {} } as { throwOnError?: false },
+  );
   if (result.error || !result.data?.data) {
     throw new Error(formatSdkError(result.error, result.response?.status));
   }

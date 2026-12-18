@@ -359,12 +359,15 @@ test('checkOpencodeHealth uses /api/location and createOpencodeSession sends JSO
   }
 });
 
-test('sendSessionPrompt and fetchSessionMessages surface v2 Assistant error and text', async () => {
+test('sendSessionPrompt sends flat text payload (with nested prompt fallback) and surfaces v2 Assistant error', async () => {
+  const promptBodies = [];
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
     const method = input instanceof Request ? input.method : 'GET';
     if (url.endsWith('/api/session/sess-1/prompt') && method === 'POST') {
+      const bodyText = input instanceof Request ? await input.text() : '';
+      promptBodies.push(JSON.parse(bodyText));
       return new Response(JSON.stringify({ data: { id: 'msg-user' } }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
@@ -411,6 +414,7 @@ test('sendSessionPrompt and fetchSessionMessages surface v2 Assistant error and 
       { baseUrl: 'http://localhost:4096' },
       { sessionID: 'sess-1', promptText: 'Explain &' },
     );
+    assert.deepEqual(promptBodies, [{ text: 'Explain &' }]);
     assert.equal(promptRes.error, 'Missing provider API key');
 
     const history = await fetchSessionMessages({ baseUrl: 'http://localhost:4096' }, 'sess-1');

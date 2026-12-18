@@ -502,13 +502,24 @@ export async function sendSessionPrompt(
     }
   }
 
-  const promptRes = await client.v2.session.prompt(
-    {
-      sessionID: params.sessionID,
-      prompt: { text: params.promptText },
-    },
-    reqOpts,
+  // This OpenCode server expects flat `{ text }` at POST /api/session/{id}/prompt; fall back to `{ prompt: { text } }` if a server expects nested `prompt`.
+  let promptRes = await client.v2.session.prompt(
+    { sessionID: params.sessionID },
+    { ...(reqOpts ?? {}), body: { text: params.promptText } } as { throwOnError?: false; signal?: AbortSignal },
   );
+  if (
+    promptRes.error &&
+    promptRes.response?.status === 400 &&
+    formatSdkError(promptRes.error, 400).toLowerCase().includes('prompt')
+  ) {
+    promptRes = await client.v2.session.prompt(
+      {
+        sessionID: params.sessionID,
+        prompt: { text: params.promptText },
+      },
+      reqOpts,
+    );
+  }
   if (promptRes.error || !promptRes.data) {
     throw new Error(formatSdkError(promptRes.error, promptRes.response?.status));
   }

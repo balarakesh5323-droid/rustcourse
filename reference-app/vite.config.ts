@@ -25,6 +25,11 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (reqPath) => reqPath.replace(/^\/api\/tts/, ''),
       },
+      '/api/opencode': {
+        target: 'http://127.0.0.1:4096',
+        changeOrigin: true,
+        rewrite: (reqPath) => reqPath.replace(/^\/api\/opencode/, ''),
+      },
     },
   },
 });

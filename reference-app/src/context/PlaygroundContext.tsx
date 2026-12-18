@@ -45,8 +45,16 @@ interface PlaygroundContextValue {
   messages: PlaygroundMessage[];
   isStreaming: boolean;
   streamingText: string;
+  activeToolStatus: string | null;
   streamError: string | null;
   pendingPermissions: PendingPermission[];
+  draftMode: PlaygroundMode;
+  draftCode: string;
+  draftQuestion: string;
+  setDraftMode: (mode: PlaygroundMode) => void;
+  setDraftCode: (code: string) => void;
+  setDraftQuestion: (question: string) => void;
+  openSnippetInPlayground: (input: { code: string; mode?: PlaygroundMode; question?: string }) => void;
   checkConnection: () => Promise<void>;
   sendPrompt: (input: { mode: PlaygroundMode; code: string; question: string }) => Promise<void>;
   cancelActivePrompt: () => void;
@@ -76,6 +84,9 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
   const [messages, setMessages] = useState<PlaygroundMessage[]>([]);
   const [streamState, setStreamState] = useState<StreamEventState>(() => createInitialStreamState(false));
   const [isPromptInFlight, setIsPromptInFlight] = useState(false);
+  const [draftMode, setDraftMode] = useState<PlaygroundMode>('explain-syntax');
+  const [draftCode, setDraftCode] = useState('');
+  const [draftQuestion, setDraftQuestion] = useState('');
 
   const streamStateRef = useRef<StreamEventState>(streamState);
   streamStateRef.current = streamState;
@@ -104,6 +115,15 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
       updatePreferences({ opencodeModel: modelId });
     },
     [updatePreferences],
+  );
+
+  const openSnippetInPlayground = useCallback(
+    (input: { code: string; mode?: PlaygroundMode; question?: string }) => {
+      setDraftMode(input.mode ?? 'explain-syntax');
+      setDraftCode(input.code);
+      setDraftQuestion(input.question ?? '');
+    },
+    [],
   );
 
   const checkConnection = useCallback(async () => {
@@ -271,6 +291,10 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
         }
 
         const resolvedSessionId = activeSessionId;
+        let resolveTurnSettled!: () => void;
+        const settledPromise = new Promise<void>((resolve) => {
+          resolveTurnSettled = resolve;
+        });
 
         // Wait briefly for the SSE handshake before firing session.prompt so early events are not missed.
         await new Promise<void>((resolveReady) => {
@@ -280,7 +304,13 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
             resolvedSessionId,
             (event) => {
               if (activeRunIdRef.current !== runId) return;
-              setStreamState((prev) => reduceStreamEvent(prev, event, resolvedSessionId));
+              setStreamState((prev) => {
+                const next = reduceStreamEvent(prev, event, resolvedSessionId);
+                if (prev.isStreaming && !next.isStreaming) {
+                  resolveTurnSettled();
+                }
+                return next;
+              });
             },
             controller.signal,
             () => {
@@ -313,6 +343,7 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
           promptText,
           modelKey: opencodeModel || undefined,
           signal: controller.signal,
+          settledPromise,
         });
 
         if (activeRunIdRef.current !== runId) return;
@@ -397,8 +428,16 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     messages,
     isStreaming: isPromptBusy(streamState.isStreaming, isPromptInFlight),
     streamingText: streamState.streamingText,
+    activeToolStatus: streamState.activeToolStatus,
     streamError: streamState.error,
     pendingPermissions: streamState.pendingPermissions,
+    draftMode,
+    draftCode,
+    draftQuestion,
+    setDraftMode,
+    setDraftCode,
+    setDraftQuestion,
+    openSnippetInPlayground,
     checkConnection,
     sendPrompt,
     cancelActivePrompt,

@@ -54,7 +54,14 @@ export interface StreamEventState {
   partOrder: string[];
   userMessageIds: Record<string, true>;
   pendingPermissions: PendingPermission[];
+  activeToolStatus: string | null;
   error: string | null;
+}
+
+const unsupportedWaitUrls = new Set<string>();
+
+export function resetOpencodeCapabilityCache(): void {
+  unsupportedWaitUrls.clear();
 }
 
 export function isPromptBusy(isStreaming: boolean, hasActiveRequest: boolean): boolean {
@@ -96,6 +103,7 @@ export function createInitialStreamState(isStreaming = false): StreamEventState 
     partOrder: [],
     userMessageIds: {},
     pendingPermissions: [],
+    activeToolStatus: null,
     error: null,
   };
 }
@@ -122,6 +130,23 @@ function extractAssistantError(info: unknown): string | undefined {
   const record = info as { error?: unknown };
   if (!record.error) return undefined;
   return extractEventError(record.error);
+}
+
+function formatToolInputSummary(toolName: string, input: unknown): string {
+  if (!input || typeof input !== 'object') {
+    return `Running ${toolName}...`;
+  }
+  const rec = input as Record<string, unknown>;
+  const detail =
+    (typeof rec.filePath === 'string' && rec.filePath) ||
+    (typeof rec.path === 'string' && rec.path) ||
+    (typeof rec.command === 'string' && rec.command) ||
+    (typeof rec.pattern === 'string' && rec.pattern) ||
+    (typeof rec.query === 'string' && rec.query) ||
+    '';
+  if (!detail) return `Running ${toolName}...`;
+  const compact = detail.length > 80 ? `${detail.slice(0, 77)}...` : detail;
+  return `Running ${toolName}: ${compact}`;
 }
 
 function unwrapEvent(rawEvent: unknown): { type: string; props: Record<string, unknown> } | null {
@@ -208,6 +233,7 @@ export function reduceStreamEvent(
       return {
         ...state,
         isStreaming: true,
+        activeToolStatus: null,
         partOrder,
         partsById,
         streamingText: rebuildStreamingText(partOrder, partsById),
@@ -231,6 +257,7 @@ export function reduceStreamEvent(
       return {
         ...state,
         isStreaming: true,
+        activeToolStatus: null,
         partOrder,
         partsById,
         streamingText: rebuildStreamingText(partOrder, partsById),
@@ -248,6 +275,7 @@ export function reduceStreamEvent(
       return {
         ...state,
         isStreaming: true,
+        activeToolStatus: null,
         partOrder,
         partsById,
         streamingText: rebuildStreamingText(partOrder, partsById),
@@ -264,11 +292,46 @@ export function reduceStreamEvent(
       const partsById = { ...state.partsById, [textID]: text };
       return {
         ...state,
+        activeToolStatus: null,
         partOrder,
         partsById,
         streamingText: rebuildStreamingText(partOrder, partsById),
       };
     }
+
+    case 'session.next.tool.input.started': {
+      const name = typeof props.name === 'string' ? props.name : 'tool';
+      return {
+        ...state,
+        isStreaming: true,
+        activeToolStatus: `Preparing ${name}...`,
+      };
+    }
+
+    case 'session.next.tool.called': {
+      const tool = typeof props.tool === 'string' ? props.tool : 'tool';
+      return {
+        ...state,
+        isStreaming: true,
+        activeToolStatus: formatToolInputSummary(tool, props.input),
+      };
+    }
+
+    case 'session.next.shell.started': {
+      const command = typeof props.command === 'string' ? props.command : 'shell command';
+      const compact = command.length > 80 ? `${command.slice(0, 77)}...` : command;
+      return {
+        ...state,
+        isStreaming: true,
+        activeToolStatus: `Running shell: ${compact}`,
+      };
+    }
+
+    case 'session.next.shell.ended':
+      return {
+        ...state,
+        activeToolStatus: null,
+      };
 
     case 'permission.asked':
     case 'permission.v2.asked': {
@@ -318,10 +381,23 @@ export function reduceStreamEvent(
       };
     }
 
+    case 'session.next.step.ended': {
+      const finish = typeof props.finish === 'string' ? props.finish : undefined;
+      if (finish && finish !== 'tool-calls') {
+        return {
+          ...state,
+          isStreaming: false,
+          activeToolStatus: null,
+        };
+      }
+      return state;
+    }
+
     case 'session.idle':
       return {
         ...state,
         isStreaming: false,
+        activeToolStatus: null,
       };
 
     case 'session.error':
@@ -329,6 +405,7 @@ export function reduceStreamEvent(
       return {
         ...state,
         isStreaming: false,
+        activeToolStatus: null,
         error: extractEventError(props.error),
       };
 
@@ -504,10 +581,18 @@ async function waitForMessagesCompletion(
   sessionID: string,
   previousAssistantIds: Set<string>,
   signal?: AbortSignal,
-  pollIntervalMs = 450,
+  pollIntervalMs = 1500,
+  settledPromise?: Promise<void>,
 ): Promise<void> {
   const maxWaitMs = 180_000;
   const startedAt = Date.now();
+  let settled = false;
+  let settledWatcher: Promise<void> | undefined;
+  if (settledPromise) {
+    settledWatcher = settledPromise.then(() => {
+      settled = true;
+    });
+  }
 
   while (!signal?.aborted && Date.now() - startedAt < maxWaitMs) {
     const msgRes = await client.v2.session.messages({ sessionID }, signal ? { signal } : undefined);
@@ -519,6 +604,10 @@ async function waitForMessagesCompletion(
         .reverse()
         .find((m) => !previousAssistantIds.has(m.id));
       if (latestNewAssistant && isAssistantMessageComplete(latestNewAssistant)) {
+        return;
+      }
+
+      if (settled && latestNewAssistant) {
         return;
       }
 
@@ -540,7 +629,17 @@ async function waitForMessagesCompletion(
       }
     }
 
-    await sleepWithAbort(pollIntervalMs, signal);
+    if (settled) {
+      // Give the server a brief moment to flush the final projected message after SSE idle, then re-read once
+      await sleepWithAbort(Math.min(100, pollIntervalMs), signal);
+      return;
+    }
+
+    if (settledWatcher) {
+      await Promise.race([settledWatcher, sleepWithAbort(pollIntervalMs, signal)]);
+    } else {
+      await sleepWithAbort(pollIntervalMs, signal);
+    }
   }
 }
 
@@ -552,6 +651,7 @@ export async function sendSessionPrompt(
     modelKey?: string;
     signal?: AbortSignal;
     pollIntervalMs?: number;
+    settledPromise?: Promise<void>;
   },
 ): Promise<{ text: string; messageId?: string; error?: string }> {
   const client = createConfiguredClient(connection);
@@ -605,18 +705,31 @@ export async function sendSessionPrompt(
     throw new Error(formatSdkError(promptRes.error, promptRes.response?.status));
   }
 
-  const waitRes = await client.v2.session.wait({ sessionID: params.sessionID }, reqOpts);
-  if (waitRes.error) {
-    if (waitRes.response?.status === 404) {
-      await waitForMessagesCompletion(
-        client,
-        params.sessionID,
-        previousAssistantIds,
-        params.signal,
-        params.pollIntervalMs,
-      );
-    } else {
-      throw new Error(formatSdkError(waitRes.error, waitRes.response?.status));
+  if (unsupportedWaitUrls.has(connection.baseUrl)) {
+    await waitForMessagesCompletion(
+      client,
+      params.sessionID,
+      previousAssistantIds,
+      params.signal,
+      params.pollIntervalMs,
+      params.settledPromise,
+    );
+  } else {
+    const waitRes = await client.v2.session.wait({ sessionID: params.sessionID }, reqOpts);
+    if (waitRes.error) {
+      if (waitRes.response?.status === 404) {
+        unsupportedWaitUrls.add(connection.baseUrl);
+        await waitForMessagesCompletion(
+          client,
+          params.sessionID,
+          previousAssistantIds,
+          params.signal,
+          params.pollIntervalMs,
+          params.settledPromise,
+        );
+      } else {
+        throw new Error(formatSdkError(waitRes.error, waitRes.response?.status));
+      }
     }
   }
 
@@ -668,39 +781,21 @@ export async function replyToPermission(
 
 export async function subscribeSessionEvents(
   connection: OpencodeClientConnection,
-  sessionID: string,
+  _sessionID: string,
   onEvent: (event: unknown) => void,
   signal: AbortSignal,
   onReady?: () => void,
 ): Promise<void> {
   const client = createConfiguredClient(connection);
-  let sessionEventsFailed = false;
-  const sessionSub = await client.v2.session.events(
-    { sessionID },
-    {
-      signal,
-      sseMaxRetryAttempts: 1,
-      onSseError: () => {
-        sessionEventsFailed = true;
-      },
-    },
-  );
+  // Connect directly to `/api/event` (which works across OpenCode v2 servers without a per-session 404 probe).
+  const globalSub = await client.v2.event.subscribe({
+    signal,
+    sseMaxRetryAttempts: 1,
+  });
   onReady?.();
 
-  for await (const event of sessionSub.stream) {
+  for await (const event of globalSub.stream) {
     if (signal.aborted) break;
     onEvent(event);
-  }
-
-  // Some OpenCode builds expose `/api/event` instead of `/api/session/{id}/event`.
-  if (sessionEventsFailed && !signal.aborted) {
-    const globalSub = await client.v2.event.subscribe({
-      signal,
-      sseMaxRetryAttempts: 1,
-    });
-    for await (const event of globalSub.stream) {
-      if (signal.aborted) break;
-      onEvent(event);
-    }
   }
 }

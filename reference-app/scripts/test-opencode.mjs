@@ -276,6 +276,45 @@ test('reduceStreamEvent queues permission.asked, clears on permission.replied, a
   );
   assert.equal(v2Failed.isStreaming, false);
   assert.equal(v2Failed.error, 'Model execution failed');
+
+  // Tool activity and step completion
+  const toolCalled = reduceStreamEvent(
+    createInitialStreamState(true),
+    {
+      type: 'session.next.tool.called',
+      data: {
+        sessionID: 'sess-tools',
+        assistantMessageID: 'a1',
+        callID: 'c1',
+        tool: 'read',
+        input: { filePath: 'lessons/05_ownership/src/main.rs' },
+      },
+    },
+    'sess-tools',
+  );
+  assert.match(toolCalled.activeToolStatus ?? '', /read/i);
+  assert.match(toolCalled.activeToolStatus ?? '', /lessons\/05_ownership\/src\/main\.rs/);
+
+  const toolCallsStepEnded = reduceStreamEvent(
+    toolCalled,
+    {
+      type: 'session.next.step.ended',
+      data: { sessionID: 'sess-tools', assistantMessageID: 'a1', finish: 'tool-calls' },
+    },
+    'sess-tools',
+  );
+  assert.equal(toolCallsStepEnded.isStreaming, true);
+
+  const finalStepEnded = reduceStreamEvent(
+    toolCallsStepEnded,
+    {
+      type: 'session.next.step.ended',
+      data: { sessionID: 'sess-tools', assistantMessageID: 'a1', finish: 'stop' },
+    },
+    'sess-tools',
+  );
+  assert.equal(finalStepEnded.isStreaming, false);
+  assert.equal(finalStepEnded.activeToolStatus, null);
 });
 
 import {
@@ -287,7 +326,9 @@ import {
   isPromptBusy,
   mergePendingPermissions,
   replyToPermission,
+  resetOpencodeCapabilityCache,
   sendSessionPrompt,
+  subscribeSessionEvents,
 } from '../src/lib/opencodeClient.ts';
 
 test('createConfiguredClient preserves Content-Type alongside Basic Authorization header and cache no-store', async () => {
@@ -459,73 +500,83 @@ test('formatPermissionMetadata extracts readable entries from permission metadat
   ]);
 });
 
-import { subscribeSessionEvents } from '../src/lib/opencodeClient.ts';
-
-test('sendSessionPrompt falls back to polling messages when /wait returns 404', async () => {
-  let pollCount = 0;
+test('sendSessionPrompt caches 404 /wait per baseUrl and resolves immediately on settledPromise', async () => {
+  resetOpencodeCapabilityCache();
+  let waitCalls = 0;
+  let messageCalls = 0;
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
     const method = input instanceof Request ? input.method : 'GET';
-    if (url.endsWith('/api/session/sess-404/prompt') && method === 'POST') {
+    if (url.endsWith('/api/session/sess-cache/prompt') && method === 'POST') {
       return new Response(JSON.stringify({ data: { id: 'msg-u1' } }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    if (url.endsWith('/api/session/sess-404/wait') && method === 'POST') {
+    if (url.endsWith('/api/session/sess-cache/wait') && method === 'POST') {
+      waitCalls++;
       return new Response('Not Found', { status: 404, statusText: 'Not Found' });
     }
-    if (url.endsWith('/api/session/sess-404/message') && method === 'GET') {
-      pollCount++;
-      const messages =
-        pollCount === 1
-          ? []
-          : pollCount === 2
-            ? [
-                { id: 'msg-u1', type: 'user', time: { created: 1000 }, text: 'Hi' },
-                {
-                  id: 'msg-a1',
-                  type: 'assistant',
-                  time: { created: 1001 },
-                  agent: 'build',
-                  model: { providerID: 'p', id: 'm' },
-                  content: [{ type: 'text', id: 't1', text: 'Working...' }],
-                },
-              ]
-            : [
-                { id: 'msg-u1', type: 'user', time: { created: 1000 }, text: 'Hi' },
-                {
-                  id: 'msg-a1',
-                  type: 'assistant',
-                  time: { created: 1001, completed: 1002 },
-                  agent: 'build',
-                  model: { providerID: 'p', id: 'm' },
-                  finish: 'stop',
-                  content: [{ type: 'text', id: 't1', text: 'Final Rust explanation' }],
-                },
-              ];
-      return new Response(JSON.stringify({ data: messages }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+    if (url.endsWith('/api/session/sess-cache/message') && method === 'GET') {
+      messageCalls++;
+      return new Response(
+        JSON.stringify({
+          data: [
+            { id: 'msg-u1', type: 'user', time: { created: 1000 }, text: 'Hi' },
+            {
+              id: 'msg-a1',
+              type: 'assistant',
+              time: { created: 1001, completed: 1002 },
+              agent: 'build',
+              model: { providerID: 'p', id: 'm' },
+              finish: 'stop',
+              content: [{ type: 'text', id: 't1', text: 'Done!' }],
+            },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
     }
     return new Response('Not Found', { status: 404 });
   };
 
   try {
-    const res = await sendSessionPrompt(
+    // First prompt learns /wait is 404; settledPromise resolves fast without waiting 5s poll
+    const started = Date.now();
+    const res1 = await sendSessionPrompt(
       { baseUrl: 'http://127.0.0.1:4096' },
-      { sessionID: 'sess-404', promptText: 'Hi', pollIntervalMs: 10 },
+      {
+        sessionID: 'sess-cache',
+        promptText: 'Hi',
+        pollIntervalMs: 5000,
+        settledPromise: Promise.resolve(),
+      },
     );
-    assert.equal(res.text, 'Final Rust explanation');
-    assert.equal(res.messageId, 'msg-a1');
+    assert.equal(res1.text, 'Done!');
+    assert.equal(waitCalls, 1);
+    assert.ok(Date.now() - started < 1000, 'Expected settledPromise to bypass long poll wait');
+
+    // Second prompt to same baseUrl skips /wait completely
+    const res2 = await sendSessionPrompt(
+      { baseUrl: 'http://127.0.0.1:4096' },
+      {
+        sessionID: 'sess-cache',
+        promptText: 'Hi again',
+        pollIntervalMs: 5000,
+        settledPromise: Promise.resolve(),
+      },
+    );
+    assert.equal(res2.text, 'Done!');
+    assert.equal(waitCalls, 1);
+    assert.ok(messageCalls >= 2);
   } finally {
     globalThis.fetch = previousFetch;
+    resetOpencodeCapabilityCache();
   }
 });
 
-test('subscribeSessionEvents falls back to /api/event when /api/session/{id}/event returns 404', async () => {
+test('subscribeSessionEvents connects directly to /api/event without probing /api/session/{id}/event', async () => {
   const seenUrls = [];
   const received = [];
   const controller = new AbortController();
@@ -534,9 +585,6 @@ test('subscribeSessionEvents falls back to /api/event when /api/session/{id}/eve
   globalThis.fetch = async (input) => {
     const url = input instanceof Request ? input.url : String(input);
     seenUrls.push(url);
-    if (url.endsWith('/api/session/sess-404/event')) {
-      return new Response('Not Found', { status: 404, statusText: 'Not Found' });
-    }
     if (url.endsWith('/api/event')) {
       const encoder = new TextEncoder();
       const stream = new ReadableStream({
@@ -567,7 +615,7 @@ test('subscribeSessionEvents falls back to /api/event when /api/session/{id}/eve
       },
       controller.signal,
     );
-    assert.ok(seenUrls.some((u) => u.endsWith('/api/session/sess-404/event')));
+    assert.equal(seenUrls.some((u) => u.endsWith('/api/session/sess-404/event')), false);
     assert.ok(seenUrls.some((u) => u.endsWith('/api/event')));
     assert.equal(received.length, 1);
   } finally {

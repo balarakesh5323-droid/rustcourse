@@ -113,8 +113,15 @@ export function PlaygroundPage() {
     messages,
     isStreaming,
     streamingText,
+    activeToolStatus,
     streamError,
     pendingPermissions,
+    draftMode: mode,
+    draftCode: code,
+    draftQuestion: question,
+    setDraftMode: setMode,
+    setDraftCode: setCode,
+    setDraftQuestion: setQuestion,
     checkConnection,
     sendPrompt,
     cancelActivePrompt,
@@ -122,9 +129,6 @@ export function PlaygroundPage() {
     answerPermission,
   } = usePlayground();
 
-  const [mode, setMode] = useState<PlaygroundMode>('explain-syntax');
-  const [code, setCode] = useState('');
-  const [question, setQuestion] = useState('');
   const [showConnectionSettings, setShowConnectionSettings] = useState(false);
   const [copiedCmd, setCopiedCmd] = useState<string | null>(null);
   const [savedMessageIds, setSavedMessageIds] = useState<Record<string, boolean>>({});
@@ -727,7 +731,7 @@ export function PlaygroundPage() {
               {streamingText ? (
                 <MarkdownRenderer markdown={streamingText} />
               ) : (
-                <p className="text-xs text-slate-400">Waiting for explanation...</p>
+                <p className="text-xs text-slate-400">{activeToolStatus ?? 'Waiting for explanation...'}</p>
               )}
             </div>
           ) : null}

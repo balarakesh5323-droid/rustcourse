@@ -563,6 +563,70 @@ export function SettingsPage() {
             ))}
           </div>
         </div>
+
+        <div className="space-y-3 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <div className="font-medium text-slate-800 dark:text-slate-200">OpenCode AI Playground</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                Show the AI Playground in the sidebar and connect to a local <code className="font-mono">opencode serve</code> instance.
+              </div>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              {([
+                { value: true, label: 'Enabled' },
+                { value: false, label: 'Hidden' },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.label}
+                  type="button"
+                  onClick={() => updatePreferences({ enableOpencode: opt.value })}
+                  className={`rounded-lg border px-3 py-1.5 ${
+                    pkm.preferences.enableOpencode === opt.value
+                      ? 'border-orange-500 bg-orange-500/15 font-semibold text-orange-600 dark:text-orange-300'
+                      : 'border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1">
+              <span className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                Default Connection Mode
+              </span>
+              <select
+                value={pkm.preferences.opencodeConnectionMode}
+                onChange={(e) =>
+                  updatePreferences({
+                    opencodeConnectionMode: e.target.value as 'auto' | 'proxy' | 'direct',
+                  })
+                }
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900"
+              >
+                <option value="auto">Auto (Vite proxy in dev, Direct in build)</option>
+                <option value="proxy">Vite Proxy (/api/opencode)</option>
+                <option value="direct">Direct Server URL</option>
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="block text-[11px] font-medium text-slate-600 dark:text-slate-400">
+                Direct OpenCode Server URL
+              </span>
+              <input
+                type="url"
+                value={pkm.preferences.opencodeBaseUrl}
+                onChange={(e) => updatePreferences({ opencodeBaseUrl: e.target.value })}
+                placeholder="http://localhost:4096"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-xs outline-none focus:border-orange-500 dark:border-slate-700 dark:bg-slate-900"
+              />
+            </label>
+          </div>
+        </div>
       </section>
 
       <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#0f1523]">

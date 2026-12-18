@@ -1,7 +1,15 @@
-import type { CustomContentBundle, PkmState } from '@/types/content';
+import type { CustomContentBundle, OpencodeConnectionMode, PkmState } from '@/types/content';
+import { DEFAULT_OPENCODE_BASE_URL } from './opencodeConfig.ts';
 
 const PKM_STORAGE_KEY = 'rustvault.pkm.v1';
 const CUSTOM_CONTENT_KEY = 'rustvault.customContent.v1';
+
+function normalizeConnectionMode(value: unknown): OpencodeConnectionMode {
+  if (value === 'proxy' || value === 'direct' || value === 'auto') {
+    return value;
+  }
+  return 'auto';
+}
 
 export const DEFAULT_PKM_STATE: PkmState = {
   bookmarks: [],
@@ -16,6 +24,10 @@ export const DEFAULT_PKM_STATE: PkmState = {
     compactDensity: false,
     showLineNumbers: true,
     enableTts: true,
+    enableOpencode: true,
+    opencodeConnectionMode: 'auto',
+    opencodeBaseUrl: DEFAULT_OPENCODE_BASE_URL,
+    opencodeModel: '',
   },
 };
 
@@ -47,6 +59,13 @@ export function loadPkmState(): PkmState {
         compactDensity: Boolean(parsed.preferences?.compactDensity),
         showLineNumbers: parsed.preferences?.showLineNumbers ?? true,
         enableTts: parsed.preferences?.enableTts ?? true,
+        enableOpencode: parsed.preferences?.enableOpencode ?? true,
+        opencodeConnectionMode: normalizeConnectionMode(parsed.preferences?.opencodeConnectionMode),
+        opencodeBaseUrl:
+          typeof parsed.preferences?.opencodeBaseUrl === 'string' && parsed.preferences.opencodeBaseUrl.trim()
+            ? parsed.preferences.opencodeBaseUrl
+            : DEFAULT_OPENCODE_BASE_URL,
+        opencodeModel: typeof parsed.preferences?.opencodeModel === 'string' ? parsed.preferences.opencodeModel : '',
       },
     };
   } catch {

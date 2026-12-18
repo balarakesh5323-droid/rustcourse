@@ -237,11 +237,17 @@ export interface RecentViewItem {
   viewedAt: string;
 }
 
+export type OpencodeConnectionMode = 'auto' | 'proxy' | 'direct';
+
 export interface UserPreferences {
   theme: 'dark' | 'light';
   compactDensity: boolean;
   showLineNumbers: boolean;
   enableTts: boolean;
+  enableOpencode: boolean;
+  opencodeConnectionMode: OpencodeConnectionMode;
+  opencodeBaseUrl: string;
+  opencodeModel: string;
 }
 
 export interface PkmState {

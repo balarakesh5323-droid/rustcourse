@@ -728,3 +728,28 @@ test('fetchOpencodeSessions, fetchPendingQuestions, replyToQuestion, and rejectQ
     globalThis.fetch = previousFetch;
   }
 });
+
+test('fetchPendingQuestions caches 404 per baseUrl and skips subsequent GET /question calls', async () => {
+  let questionCalls = 0;
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (input) => {
+    const url = input instanceof Request ? input.url : String(input);
+    if (url.endsWith('/question')) {
+      questionCalls++;
+      return new Response('Not Found', { status: 404, statusText: 'Not Found' });
+    }
+    return new Response('Not Found', { status: 404 });
+  };
+
+  try {
+    const first = await fetchPendingQuestions({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-q-404');
+    assert.deepEqual(first, []);
+    assert.equal(questionCalls, 1);
+
+    const second = await fetchPendingQuestions({ baseUrl: 'http://127.0.0.1:4096' }, 'sess-q-404');
+    assert.deepEqual(second, []);
+    assert.equal(questionCalls, 1);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});

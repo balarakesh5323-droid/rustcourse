@@ -851,12 +851,49 @@ export async function replyToPermission(
   }
 }
 
+const UNSUPPORTED_QUESTION_KEY = 'rustvault.opencode.unsupportedQuestionUrls.v1';
+const unsupportedQuestionUrls = new Set<string>();
+
+function loadUnsupportedQuestionUrls(): Set<string> {
+  try {
+    if (typeof localStorage === 'undefined') return unsupportedQuestionUrls;
+    const raw = localStorage.getItem(UNSUPPORTED_QUESTION_KEY);
+    if (!raw) return unsupportedQuestionUrls;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      for (const item of parsed) {
+        if (typeof item === 'string') unsupportedQuestionUrls.add(item);
+      }
+    }
+  } catch {
+    // Ignore storage errors cleanly
+  }
+  return unsupportedQuestionUrls;
+}
+
+function markQuestionUrlUnsupported(baseUrl: string): void {
+  unsupportedQuestionUrls.add(baseUrl);
+  try {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.setItem(UNSUPPORTED_QUESTION_KEY, JSON.stringify([...unsupportedQuestionUrls]));
+  } catch {
+    // Ignore storage errors cleanly
+  }
+}
+
 export async function fetchPendingQuestions(
   connection: OpencodeClientConnection,
   sessionID: string,
 ): Promise<PendingQuestion[]> {
+  if (loadUnsupportedQuestionUrls().has(connection.baseUrl)) {
+    return [];
+  }
   const client = createConfiguredClient(connection);
   const result = await client.v2.session.question.list({ sessionID });
+  if (result.response?.status === 404) {
+    markQuestionUrlUnsupported(connection.baseUrl);
+    return [];
+  }
   if (result.error || !result.data?.data) {
     return [];
   }

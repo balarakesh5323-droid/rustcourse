@@ -284,5 +284,31 @@
     "topicId": "s3-object-storage-and-streaming",
     "tags": ["s3", "aws-sdk-s3", "presigned", "ByteStream"],
     "sourceProject": "20_s3_object_storage"
+  },
+  {
+    "id": "syntax-topcoat-view-page",
+    "title": "Topcoat Module Routing, Layouts & view! SSR",
+    "category": "rust-backend-development",
+    "group": "Rust backend development",
+    "minimalTemplate": "pub fn router() -> Router { module_router!().discover().build() }\n#[page]\nasync fn home(cx: &Cx) -> Result<impl View> { Ok(view! { <h1>\"Hi\"</h1> }) }",
+    "example": "#[layout]\nasync fn root_layout(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {\n    let _ = cx;\n    Ok(view! { <html><body>(slot)</body></html> })\n}\n\n#[page]\npub async fn home(cx: &Cx) -> Result<impl View> {\n    let _ = cx;\n    Ok(view! { <main><h1>\"Topcoat SSR\"</h1></main> })\n}",
+    "explanation": "Topcoat derives URL paths from Rust's module tree via `module_router!()`, wraps pages with `#[layout]` via `(slot)`, and compiles type-checked HTML with `view!`.",
+    "commonMistake": "Naming the first parameter `_cx` instead of `cx: &Cx`, or calling `module_router!(app)` outside the root module.",
+    "topicId": "topcoat-fullstack-ssr-and-signals",
+    "tags": ["topcoat", "view!", "module_router", "layout", "page", "ssr"],
+    "sourceProject": "41_topcoat_fullstack"
+  },
+  {
+    "id": "syntax-topcoat-signals-shards",
+    "title": "Topcoat Reactive Signals $(...), #[shard] & #[procedure]",
+    "category": "rust-backend-development",
+    "group": "Rust backend development",
+    "minimalTemplate": "let count = signal(cx, || 0usize);\nview! { <button @click=$(|_e| count.increment())>$(count.get())</button> }",
+    "example": "#[shard]\nasync fn filtered_notes(cx: &Cx, query: String) -> Result<impl View> {\n    let store = context::<NoteStore>(cx);\n    let items = store.list();\n    Ok(view! { <p>\"Found \" (items.len()) \" for \" (query)</p> })\n}",
+    "explanation": "`signal` + `$(...)` compiles shared Rust/JS expressions for instant DOM updates, while `#[shard]` and `#[procedure]` expose scoped HTTP endpoints for partial server re-renders and RPC calls.",
+    "commonMistake": "Forgetting `.layer(RuntimeLayer::new())` + `.assets(...)` when rendering `topcoat::runtime::script()`, or trusting client-supplied signal/shard inputs without server validation.",
+    "topicId": "topcoat-fullstack-ssr-and-signals",
+    "tags": ["topcoat", "signal", "shard", "procedure", "RuntimeLayer"],
+    "sourceProject": "41_topcoat_fullstack"
   }
 ]

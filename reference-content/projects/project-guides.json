@@ -1194,5 +1194,56 @@
         "excerpts": []
       }
     }
+  },
+  "41_topcoat_fullstack": {
+    "description": "Full-stack SSR, layouts, reusable components, reactive browser `signal` / `$(...)` expressions, `#[shard]` partial re-renders, `#[procedure]` RPCs, `module_param!`, and JSON REST routes built with `tokio-rs/topcoat`.",
+    "concepts": [
+      { "label": "Topcoat: Full-Stack SSR, Views & Signals", "topicId": "topcoat-fullstack-ssr-and-signals" },
+      { "label": "Serde Serialization & JSON", "topicId": "serde-serialization-and-json" },
+      { "label": "Async Concurrency & Arc<Mutex<T>>", "topicId": "async-concurrency-and-arc-mutex" }
+    ],
+    "commands": [
+      "cargo run -p topcoat_fullstack",
+      "cargo run -p topcoat_fullstack -- --serve",
+      "cargo test -p topcoat_fullstack"
+    ],
+    "notes": [
+      "Runs an in-process HTTP tour via `Router::handle` by default; pass `-- --serve` to bind `http://127.0.0.1:3000`.",
+      "Includes a `Manifest` fallback in `resolve_assets()` so `topcoat::runtime::script()` works offline without an external bundle."
+    ],
+    "fileGuides": {
+      "src/main.rs": {
+        "responsibility": "Defines `NoteStore`, `mod app` (layout, home page, shard, procedure, dynamic note detail route, JSON API), guided HTTP tour, `--serve` entrypoint, and `#[tokio::test]` suite.",
+        "symbols": [
+          "struct NoteStore",
+          "app::router()",
+          "app::root_layout()",
+          "app::note_card()",
+          "app::filtered_notes()",
+          "app::create_quick_note()",
+          "app::home()",
+          "app::notes::note_id::detail()",
+          "app::api::notes::{list, create}"
+        ],
+        "concepts": ["topcoat-fullstack-ssr-and-signals", "serde-serialization-and-json"],
+        "excerpts": [
+          {
+            "label": "Router assembly with RuntimeLayer & state",
+            "lines": "108-115",
+            "code": "pub fn router(store: NoteStore) -> Router {\n    module_router!()\n        .discover()\n        .with(store)\n        .assets(resolve_assets())\n        .layer(RuntimeLayer::new())\n        .build()\n}"
+          },
+          {
+            "label": "Reactive home page with signal, procedure & shard",
+            "lines": "193-226",
+            "code": "#[page]\npub async fn home(cx: &Cx) -> Result<impl View> {\n    let likes = signal(cx, || 0usize);\n    let filter = signal(cx, String::new);\n    let quick_count = signal(cx, || context::<NoteStore>(cx).list().len());\n\n    Ok(view! {\n        <section class=\"hero\">\n            <h1>\"Topcoat Full-Stack Rust\"</h1>\n            <p>\"Total stored notes: \" $(quick_count.get())</p>\n            <button @click=$(|_e| likes.increment())>\"Applause (\" $(likes.get()) \")\"</button>\n        </section>\n        filtered_notes(query: $(filter.get()))\n    })\n}"
+          },
+          {
+            "label": "Typed path parameter via module_param!",
+            "lines": "239-259",
+            "code": "module_param!(pub note_id: u64 else bad_request);\n\n#[page]\npub async fn detail(cx: &Cx) -> Result<impl View> {\n    let id = *note_id(cx)?;\n    let store = context::<NoteStore>(cx);\n    let maybe_note = store.find(id);\n    Ok(view! { <section class=\"note-detail\">if let Some(note) = maybe_note { <h1>(note.title)</h1> } else { <h1>\"Note not found\"</h1> }</section> })\n}"
+          }
+        ]
+      }
+    }
   }
 }

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T12:39:01.986Z",
+  "generatedAt": "2026-12-18T05:42:58.488Z",
   "workspaceRoot": "C:/Users/balar/RustroverProjects/RustDemo",
-  "totalProjects": 42,
+  "totalProjects": 43,
   "projects": [
     {
       "id": "01_variables_and_mutability",
@@ -2719,6 +2719,81 @@
         }
       ],
       "totalLines": 136
+    },
+    {
+      "id": "41_topcoat_fullstack",
+      "lessonNumber": 41,
+      "title": "Topcoat Fullstack",
+      "packageName": "topcoat_fullstack",
+      "version": "0.1.0",
+      "edition": "2024",
+      "directory": "lessons/41_topcoat_fullstack",
+      "absoluteDirectory": "C:/Users/balar/RustroverProjects/RustDemo/lessons/41_topcoat_fullstack",
+      "readmeSummary": "> **What this teaches:** Build full-stack server-rendered web apps and JSON APIs in pure Rust using **Topcoat** (`#[layout]`, `#[page]`, `#[component]`, `view!`, `module_router!()`, `module_param!`, `#[route]`, `signal`, `$(...)`, `#[shard]`, and `#[procedure]`), plus how to test the entire stack in memory with `Router",
+      "dependencies": [
+        {
+          "name": "serde",
+          "req": "^1",
+          "features": [
+            "derive"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "serde_json",
+          "req": "^1",
+          "features": [],
+          "kind": "normal"
+        },
+        {
+          "name": "tokio",
+          "req": "^1",
+          "features": [
+            "rt-multi-thread",
+            "macros"
+          ],
+          "kind": "normal"
+        },
+        {
+          "name": "topcoat",
+          "req": "^0.12.1",
+          "features": [],
+          "kind": "normal"
+        }
+      ],
+      "targets": [
+        {
+          "name": "topcoat_fullstack",
+          "kind": [
+            "bin"
+          ],
+          "srcPath": "lessons/41_topcoat_fullstack/src/main.rs"
+        }
+      ],
+      "files": [
+        {
+          "relativePath": "Cargo.toml",
+          "repoPath": "lessons/41_topcoat_fullstack/Cargo.toml",
+          "kind": "manifest",
+          "lines": 12,
+          "bytes": 356
+        },
+        {
+          "relativePath": "README.md",
+          "repoPath": "lessons/41_topcoat_fullstack/README.md",
+          "kind": "readme",
+          "lines": 56,
+          "bytes": 4165
+        },
+        {
+          "relativePath": "src/main.rs",
+          "repoPath": "lessons/41_topcoat_fullstack/src/main.rs",
+          "kind": "rust",
+          "lines": 471,
+          "bytes": 16611
+        }
+      ],
+      "totalLines": 539
     }
   ]
 }

@@ -271,5 +271,18 @@
     "whenToUse": "Use inside `#[tokio::test]` integration suites for every Axum endpoint.",
     "relatedTopics": ["axum-servers-routing-and-handlers", "axum-middleware-and-extractors"],
     "sourceProject": "16_your_first_axum_server"
+  },
+  {
+    "id": "snippet-topcoat-router-test",
+    "title": "In-Process Topcoat Router Dispatch (Router::handle)",
+    "category": "rust-backend-development",
+    "description": "Dispatches GET/POST requests directly against a Topcoat `Router` in memory for SSR HTML and JSON API tests.",
+    "language": "rust",
+    "tags": ["topcoat", "testing", "ssr", "router"],
+    "code": "use topcoat::router::{Body, Method, Router, StatusCode, request::Request, to_bytes};\n\npub async fn send_request(\n    router: &Router,\n    method: Method,\n    uri: &str,\n    json_body: Option<&str>,\n) -> (StatusCode, String) {\n    let mut builder = Request::builder().method(method).uri(uri);\n    let body = match json_body {\n        Some(raw) => {\n            builder = builder.header(\"content-type\", \"application/json\");\n            Body::from(raw.to_string())\n        }\n        None => Body::empty(),\n    };\n    let request = builder.body(body).expect(\"valid HTTP request\");\n    let response = router.handle(request).await;\n    let status = response.status();\n    let bytes = to_bytes(response.into_body(), 1024 * 1024)\n        .await\n        .expect(\"read response body\");\n    (status, String::from_utf8_lossy(&bytes).into_owned())\n}",
+    "explanation": "Exercises `#[layout]`, `#[page]`, `#[shard]`, `module_param!`, and `#[route]` handlers via `Router::handle` with zero TCP setup.",
+    "whenToUse": "Use in `#[tokio::test]` suites or CLI guided tours for Topcoat applications.",
+    "relatedTopics": ["topcoat-fullstack-ssr-and-signals", "axum-servers-routing-and-handlers"],
+    "sourceProject": "41_topcoat_fullstack"
   }
 ]

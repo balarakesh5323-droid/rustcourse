@@ -43,4 +43,5 @@ members = [
     "lessons/38_code_quality_and_tooling",
     "lessons/39_error_handling_architecture",
     "lessons/40_performance_and_benchmarking",
+    "lessons/41_topcoat_fullstack",
 ]

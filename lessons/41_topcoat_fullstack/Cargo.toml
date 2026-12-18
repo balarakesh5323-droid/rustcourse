@@ -1,0 +1,11 @@
+[package]
+name = "topcoat_fullstack"
+version = "0.1.0"
+edition = "2024"
+description = "Lesson 41: Full-stack SSR, components, reactive signals $(...), and routing with tokio-rs/topcoat."
+
+[dependencies]
+topcoat = "0.12.1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

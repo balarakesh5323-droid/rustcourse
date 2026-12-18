@@ -17,11 +17,9 @@ import {
   fetchOpencodeModels,
   fetchOpencodeSessions,
   fetchPendingPermissions,
-  fetchPendingQuestions,
   fetchSessionMessages,
   isPromptBusy,
   mergePendingPermissions,
-  mergePendingQuestions,
   reduceStreamEvent,
   rejectQuestion,
   replyToPermission,
@@ -234,18 +232,16 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
     if (currentSessionId && rehydrateKey && rehydratedKeyRef.current !== rehydrateKey) {
       rehydratedKeyRef.current = rehydrateKey;
       try {
-        const [history, pendingPerms, pendingQs] = await Promise.all([
+        const [history, pendingPerms] = await Promise.all([
           fetchSessionMessages(connection, currentSessionId),
           fetchPendingPermissions(connection, currentSessionId),
-          fetchPendingQuestions(connection, currentSessionId),
         ]);
         if (checkRunIdRef.current !== checkId) return;
         setMessages((prev) => (prev.length === 0 ? history : prev));
-        if (pendingPerms.length > 0 || pendingQs.length > 0) {
+        if (pendingPerms.length > 0) {
           setStreamState((prev) => ({
             ...prev,
             pendingPermissions: mergePendingPermissions(prev.pendingPermissions, pendingPerms),
-            pendingQuestions: mergePendingQuestions(prev.pendingQuestions, pendingQs),
           }));
         }
       } catch {
@@ -343,16 +339,14 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
       setSavedMessageIds({});
 
       try {
-        const [history, pendingPerms, pendingQs] = await Promise.all([
+        const [history, pendingPerms] = await Promise.all([
           fetchSessionMessages(connection, nextSessionId),
           fetchPendingPermissions(connection, nextSessionId),
-          fetchPendingQuestions(connection, nextSessionId),
         ]);
         setMessages(history);
         setStreamState((prev) => ({
           ...prev,
           pendingPermissions: pendingPerms,
-          pendingQuestions: pendingQs,
         }));
       } catch (err) {
         setMessages([
@@ -447,18 +441,15 @@ export function PlaygroundProvider({ children }: { children: React.ReactNode }) 
 
         promptPollTimer = window.setInterval(() => {
           if (activeRunIdRef.current !== runId || controller.signal.aborted) return;
-          void Promise.all([
-            fetchPendingPermissions(connection, resolvedSessionId).catch(() => []),
-            fetchPendingQuestions(connection, resolvedSessionId).catch(() => []),
-          ]).then(([pendingPerms, pendingQs]) => {
-            if (activeRunIdRef.current !== runId) return;
-            if (pendingPerms.length === 0 && pendingQs.length === 0) return;
-            setStreamState((prev) => ({
-              ...prev,
-              pendingPermissions: mergePendingPermissions(prev.pendingPermissions, pendingPerms),
-              pendingQuestions: mergePendingQuestions(prev.pendingQuestions, pendingQs),
-            }));
-          });
+          void fetchPendingPermissions(connection, resolvedSessionId)
+            .then((pendingPerms) => {
+              if (activeRunIdRef.current !== runId || pendingPerms.length === 0) return;
+              setStreamState((prev) => ({
+                ...prev,
+                pendingPermissions: mergePendingPermissions(prev.pendingPermissions, pendingPerms),
+              }));
+            })
+            .catch(() => {});
         }, 1500);
 
         const result = await sendSessionPrompt(connection, {

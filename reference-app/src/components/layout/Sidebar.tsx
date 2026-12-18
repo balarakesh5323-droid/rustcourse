@@ -17,6 +17,7 @@ import {
   Server,
   Settings,
   ShieldCheck,
+  Sparkles,
   StickyNote,
   Terminal,
   X,
@@ -166,6 +167,14 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
               </span>
               <span className="text-[11px] text-slate-400">{content.snippets.length}</span>
             </NavLink>
+            {pkm.preferences.enableOpencode ? (
+              <NavLink to="/playground" className={linkClass} onClick={onCloseMobile}>
+                <span className="flex items-center gap-2.5">
+                  <Sparkles className="h-4 w-4" />
+                  AI Playground
+                </span>
+              </NavLink>
+            ) : null}
           </div>
         </div>
 

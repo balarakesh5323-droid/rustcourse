@@ -1,0 +1,476 @@
+import { createOpencodeClient, type Event, type OpencodeClient, type Part, type PermissionRequest } from '@opencode-ai/sdk/v2/client';
+import { buildBasicAuthHeader } from './opencodeConfig.ts';
+import type { PlaygroundMode } from './opencodePrompts.ts';
+
+export interface OpencodeClientConnection {
+  baseUrl: string;
+  password?: string;
+}
+
+export interface OpencodeModelOption {
+  id: string; // "<providerID>/<modelID>"
+  providerID: string;
+  modelID: string;
+  label: string;
+  isDefault?: boolean;
+}
+
+export interface OpencodeHealthResult {
+  status: 'connected' | 'unreachable' | 'auth_required' | 'error';
+  version?: string;
+  error?: string;
+}
+
+export interface PendingPermission {
+  id: string;
+  sessionID: string;
+  permission: string;
+  patterns: string[];
+  metadata: Record<string, unknown>;
+  always: string[];
+}
+
+export interface PlaygroundMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  mode?: PlaygroundMode;
+  code?: string;
+  question?: string;
+  createdAt: string;
+  error?: string;
+}
+
+export interface StreamEventState {
+  isStreaming: boolean;
+  streamingText: string;
+  partsById: Record<string, string>;
+  partOrder: string[];
+  userMessageIds: Record<string, true>;
+  pendingPermissions: PendingPermission[];
+  error: string | null;
+}
+
+export function createInitialStreamState(isStreaming = false): StreamEventState {
+  return {
+    isStreaming,
+    streamingText: '',
+    partsById: {},
+    partOrder: [],
+    userMessageIds: {},
+    pendingPermissions: [],
+    error: null,
+  };
+}
+
+function rebuildStreamingText(partOrder: string[], partsById: Record<string, string>): string {
+  return partOrder.map((id) => partsById[id] ?? '').join('');
+}
+
+function extractEventError(rawError: unknown): string {
+  if (!rawError) return 'OpenCode session returned an error.';
+  if (typeof rawError === 'string') return rawError;
+  if (typeof rawError === 'object') {
+    const record = rawError as Record<string, unknown>;
+    if (typeof record.message === 'string' && record.message.trim()) return record.message;
+    const data = record.data as Record<string, unknown> | undefined;
+    if (data && typeof data.message === 'string' && data.message.trim()) return data.message;
+    if (typeof record.name === 'string') return record.name;
+  }
+  return 'OpenCode session returned an error.';
+}
+
+/**
+ * Pure reducer applying an OpenCode SSE event onto the active session's stream state.
+ * Events belonging to other sessions are ignored.
+ */
+export function reduceStreamEvent(
+  state: StreamEventState,
+  rawEvent: unknown,
+  activeSessionId: string,
+): StreamEventState {
+  if (!rawEvent || typeof rawEvent !== 'object') {
+    return state;
+  }
+
+  const event = rawEvent as { type?: unknown; properties?: unknown };
+  if (typeof event.type !== 'string') {
+    return state;
+  }
+
+  const props =
+    event.properties && typeof event.properties === 'object'
+      ? (event.properties as Record<string, unknown>)
+      : {};
+
+  const eventSessionId = typeof props.sessionID === 'string' ? props.sessionID : undefined;
+  if (eventSessionId && eventSessionId !== activeSessionId) {
+    return state;
+  }
+
+  switch (event.type) {
+    case 'message.updated': {
+      const info = props.info as { id?: unknown; role?: unknown } | undefined;
+      if (info && typeof info.id === 'string' && info.role === 'user') {
+        if (state.userMessageIds[info.id]) return state;
+        return {
+          ...state,
+          userMessageIds: { ...state.userMessageIds, [info.id]: true },
+        };
+      }
+      return state;
+    }
+
+    case 'message.part.updated': {
+      const part = props.part as Partial<Part> & {
+        id?: string;
+        sessionID?: string;
+        messageID?: string;
+        type?: string;
+        text?: string;
+        synthetic?: boolean;
+        ignored?: boolean;
+      };
+      if (!part || part.type !== 'text' || typeof part.id !== 'string') {
+        return state;
+      }
+      if (part.sessionID && part.sessionID !== activeSessionId) {
+        return state;
+      }
+      if ((part.messageID && state.userMessageIds[part.messageID]) || part.synthetic || part.ignored) {
+        return state;
+      }
+
+      const partOrder = state.partOrder.includes(part.id) ? state.partOrder : [...state.partOrder, part.id];
+      const partsById = { ...state.partsById, [part.id]: part.text ?? '' };
+      return {
+        ...state,
+        isStreaming: true,
+        partOrder,
+        partsById,
+        streamingText: rebuildStreamingText(partOrder, partsById),
+      };
+    }
+
+    case 'message.part.delta': {
+      const messageID = typeof props.messageID === 'string' ? props.messageID : undefined;
+      const partID = typeof props.partID === 'string' ? props.partID : undefined;
+      const field = typeof props.field === 'string' ? props.field : undefined;
+      const delta = typeof props.delta === 'string' ? props.delta : undefined;
+      if (!partID || field !== 'text' || delta === undefined) {
+        return state;
+      }
+      if (messageID && state.userMessageIds[messageID]) {
+        return state;
+      }
+
+      const partOrder = state.partOrder.includes(partID) ? state.partOrder : [...state.partOrder, partID];
+      const partsById = { ...state.partsById, [partID]: (state.partsById[partID] ?? '') + delta };
+      return {
+        ...state,
+        isStreaming: true,
+        partOrder,
+        partsById,
+        streamingText: rebuildStreamingText(partOrder, partsById),
+      };
+    }
+
+    case 'session.next.text.delta': {
+      const textID = typeof props.textID === 'string' ? props.textID : undefined;
+      const delta = typeof props.delta === 'string' ? props.delta : undefined;
+      if (!textID || delta === undefined) {
+        return state;
+      }
+      const partOrder = state.partOrder.includes(textID) ? state.partOrder : [...state.partOrder, textID];
+      const partsById = { ...state.partsById, [textID]: (state.partsById[textID] ?? '') + delta };
+      return {
+        ...state,
+        isStreaming: true,
+        partOrder,
+        partsById,
+        streamingText: rebuildStreamingText(partOrder, partsById),
+      };
+    }
+
+    case 'session.next.text.ended': {
+      const textID = typeof props.textID === 'string' ? props.textID : undefined;
+      const text = typeof props.text === 'string' ? props.text : undefined;
+      if (!textID || text === undefined) {
+        return state;
+      }
+      const partOrder = state.partOrder.includes(textID) ? state.partOrder : [...state.partOrder, textID];
+      const partsById = { ...state.partsById, [textID]: text };
+      return {
+        ...state,
+        partOrder,
+        partsById,
+        streamingText: rebuildStreamingText(partOrder, partsById),
+      };
+    }
+
+    case 'permission.asked': {
+      const id = typeof props.id === 'string' ? props.id : undefined;
+      const permission = typeof props.permission === 'string' ? props.permission : 'tool';
+      if (!id) return state;
+      if (state.pendingPermissions.some((item) => item.id === id)) {
+        return state;
+      }
+      const nextPermission: PendingPermission = {
+        id,
+        sessionID: eventSessionId ?? activeSessionId,
+        permission,
+        patterns: Array.isArray(props.patterns) ? props.patterns.filter((p): p is string => typeof p === 'string') : [],
+        metadata:
+          props.metadata && typeof props.metadata === 'object' ? (props.metadata as Record<string, unknown>) : {},
+        always: Array.isArray(props.always) ? props.always.filter((p): p is string => typeof p === 'string') : [],
+      };
+      return {
+        ...state,
+        pendingPermissions: [...state.pendingPermissions, nextPermission],
+      };
+    }
+
+    case 'permission.replied': {
+      const requestID = typeof props.requestID === 'string' ? props.requestID : undefined;
+      if (!requestID) return state;
+      return {
+        ...state,
+        pendingPermissions: state.pendingPermissions.filter((item) => item.id !== requestID),
+      };
+    }
+
+    case 'session.idle':
+      return {
+        ...state,
+        isStreaming: false,
+      };
+
+    case 'session.error':
+      return {
+        ...state,
+        isStreaming: false,
+        error: extractEventError(props.error),
+      };
+
+    default:
+      return state;
+  }
+}
+
+export function createConfiguredClient(connection: OpencodeClientConnection): OpencodeClient {
+  const authHeader = buildBasicAuthHeader(connection.password ?? '');
+  const customFetch: typeof fetch | undefined = authHeader
+    ? (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (!headers.has('Authorization')) {
+          headers.set('Authorization', authHeader);
+        }
+        return fetch(input, { ...init, headers });
+      }
+    : undefined;
+
+  return createOpencodeClient({
+    baseUrl: connection.baseUrl,
+    ...(customFetch ? { fetch: customFetch } : {}),
+  });
+}
+
+function formatSdkError(error: unknown, status?: number): string {
+  if (status === 401 || status === 403) {
+    return 'Authentication required. Enter your OpenCode server password.';
+  }
+  if (error instanceof Error) {
+    return error.message;
+  }
+  if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+    return error.message;
+  }
+  return 'Unable to reach OpenCode server.';
+}
+
+export async function checkOpencodeHealth(connection: OpencodeClientConnection): Promise<OpencodeHealthResult> {
+  try {
+    const client = createConfiguredClient(connection);
+    const result = await client.global.health();
+    if (result.response?.status === 401 || result.response?.status === 403) {
+      return { status: 'auth_required', error: 'OpenCode server requires a password (HTTP 401).' };
+    }
+    if (result.error) {
+      return { status: 'error', error: formatSdkError(result.error, result.response?.status) };
+    }
+    if (result.data?.healthy) {
+      return { status: 'connected', version: result.data.version };
+    }
+    return { status: 'error', error: 'OpenCode server reported unhealthy status.' };
+  } catch (err) {
+    return {
+      status: 'unreachable',
+      error: err instanceof Error ? err.message : 'Unable to reach OpenCode server.',
+    };
+  }
+}
+
+export async function fetchOpencodeModels(connection: OpencodeClientConnection): Promise<OpencodeModelOption[]> {
+  const client = createConfiguredClient(connection);
+  const result = await client.provider.list();
+  if (result.error || !result.data) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+
+  const { all, connected, default: defaults } = result.data;
+  const connectedSet = new Set(connected);
+  const providers = connectedSet.size > 0 ? all.filter((p) => connectedSet.has(p.id)) : all;
+
+  const options: OpencodeModelOption[] = [];
+  for (const provider of providers) {
+    const defaultModelId = defaults?.[provider.id];
+    for (const model of Object.values(provider.models ?? {})) {
+      options.push({
+        id: `${provider.id}/${model.id}`,
+        providerID: provider.id,
+        modelID: model.id,
+        label: `${provider.name}: ${model.name || model.id}`,
+        isDefault: defaultModelId === model.id,
+      });
+    }
+  }
+
+  options.sort((a, b) => a.label.localeCompare(b.label));
+  return options;
+}
+
+export async function createOpencodeSession(
+  connection: OpencodeClientConnection,
+  title = 'RustVault Playground',
+): Promise<string> {
+  const client = createConfiguredClient(connection);
+  const result = await client.session.create({ title });
+  if (result.error || !result.data) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+  return result.data.id;
+}
+
+export function extractTextFromParts(parts: Part[]): string {
+  return parts
+    .filter((p): p is Extract<Part, { type: 'text' }> => p.type === 'text' && !p.synthetic && !p.ignored)
+    .map((p) => p.text)
+    .join('\n')
+    .trim();
+}
+
+export async function fetchSessionMessages(
+  connection: OpencodeClientConnection,
+  sessionID: string,
+): Promise<PlaygroundMessage[]> {
+  const client = createConfiguredClient(connection);
+  const result = await client.session.messages({ sessionID });
+  if (result.error || !result.data) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+
+  return result.data
+    .map((entry) => {
+      const text = extractTextFromParts(entry.parts);
+      const createdAtMs = entry.info.time?.created;
+      return {
+        id: entry.info.id,
+        role: entry.info.role,
+        text,
+        createdAt: createdAtMs ? new Date(createdAtMs).toISOString() : new Date().toISOString(),
+      } satisfies PlaygroundMessage;
+    })
+    .filter((msg) => msg.text.length > 0);
+}
+
+export function parseModelSelection(modelKey: string): { providerID: string; modelID: string } | undefined {
+  const trimmed = modelKey.trim();
+  if (!trimmed) return undefined;
+  const slashIndex = trimmed.indexOf('/');
+  if (slashIndex <= 0 || slashIndex >= trimmed.length - 1) return undefined;
+  return {
+    providerID: trimmed.slice(0, slashIndex),
+    modelID: trimmed.slice(slashIndex + 1),
+  };
+}
+
+export async function sendSessionPrompt(
+  connection: OpencodeClientConnection,
+  params: {
+    sessionID: string;
+    promptText: string;
+    modelKey?: string;
+    signal?: AbortSignal;
+  },
+): Promise<{ text: string; messageId?: string }> {
+  const client = createConfiguredClient(connection);
+  const model = params.modelKey ? parseModelSelection(params.modelKey) : undefined;
+  const result = await client.session.prompt(
+    {
+      sessionID: params.sessionID,
+      ...(model ? { model } : {}),
+      parts: [{ type: 'text', text: params.promptText }],
+    },
+    params.signal ? { signal: params.signal } : undefined,
+  );
+
+  if (result.error || !result.data) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+
+  return {
+    text: extractTextFromParts(result.data.parts),
+    messageId: result.data.info.id,
+  };
+}
+
+export async function abortOpencodeSession(connection: OpencodeClientConnection, sessionID: string): Promise<void> {
+  const client = createConfiguredClient(connection);
+  await client.session.abort({ sessionID });
+}
+
+export async function fetchPendingPermissions(
+  connection: OpencodeClientConnection,
+  sessionID: string,
+): Promise<PendingPermission[]> {
+  const client = createConfiguredClient(connection);
+  const result = await client.permission.list();
+  if (result.error || !result.data) {
+    return [];
+  }
+  return result.data
+    .filter((item: PermissionRequest) => item.sessionID === sessionID)
+    .map((item: PermissionRequest) => ({
+      id: item.id,
+      sessionID: item.sessionID,
+      permission: item.permission,
+      patterns: item.patterns,
+      metadata: item.metadata,
+      always: item.always,
+    }));
+}
+
+export async function replyToPermission(
+  connection: OpencodeClientConnection,
+  requestID: string,
+  reply: 'once' | 'always' | 'reject',
+): Promise<void> {
+  const client = createConfiguredClient(connection);
+  const result = await client.permission.reply({ requestID, reply });
+  if (result.error) {
+    throw new Error(formatSdkError(result.error, result.response?.status));
+  }
+}
+
+export async function subscribeSessionEvents(
+  connection: OpencodeClientConnection,
+  onEvent: (event: Event) => void,
+  signal: AbortSignal,
+): Promise<void> {
+  const client = createConfiguredClient(connection);
+  const subscription = await client.event.subscribe({}, { signal });
+  for await (const event of subscription.stream) {
+    if (signal.aborted) break;
+    onEvent(event);
+  }
+}
